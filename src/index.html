@@ -16,6 +16,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#5fe3ea;color:var(--ink);font:500 16px/1.35 Rubik,system-ui,sans-serif;position:fixed;inset:0;width:100%}
+@media(display-mode:standalone){html,body{position:relative;inset:auto;height:100vh;overflow:visible;touch-action:none}html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 html.tall,html.tall body{position:relative;inset:auto;height:var(--H);overflow:visible;touch-action:none}
 #view,#view canvas,#hud,#menu,#floats{position:absolute;inset:0}#view canvas{touch-action:none;display:block}#hud,#floats{pointer-events:none;overflow:hidden}
 button{font:800 16px/1.1 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:15px;box-shadow:0 4px 0 var(--edge),0 8px 18px #0b4a6b2e;min-height:46px;padding:10px 16px;pointer-events:auto;cursor:pointer;touch-action:manipulation}
