@@ -85,7 +85,7 @@ const D = () => DIFFS[G.diff];
 
 /* ---------- остров ---------- */
 function buildMap(id) {
-  const def = LEVELS[id]; theme = THEMES[def.t]; W = def.w; H = def.h; A = W * H; land = Array(A).fill(true); for (const [x, z, w, h] of def.V) for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) if (inside(x + a, z + b)) land[ix(x + a, z + b)] = false;
+  const def = LEVELS[id]; theme = THEMES[def.t]; document.documentElement.style.background = document.body.style.background = theme.sea[0]; W = def.w; H = def.h; A = W * H; land = Array(A).fill(true); for (const [x, z, w, h] of def.V) for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) if (inside(x + a, z + b)) land[ix(x + a, z + b)] = false;
   spawns = def.S.map(s => ix(...s)); castleI = ix(...def.C); for (const [x, z] of [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]]) if (!spawns.includes(ix(x, z))) land[ix(x, z)] = false;
   if (mapG) { scene.remove(mapG); mapG.traverse(o => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); }); } mapG = new T.Group(); scene.add(mapG); portals = []; const r = seeded(id * 77 + 3), top = [], cliff = [], deco = []; const isL = (x, z) => inside(x, z) && land[ix(x, z)];
   for (let i = 0; i < A; i++) { if (!land[i]) continue; const x = cx(i), z = cz(i), edge = DIR.some(([a, b]) => !isL(x + a, z + b)); top.push(p(edge ? B(1.03, .3, 1.03, .09) : new T.BoxGeometry(1, .3, 1), theme.g[(x + z) % 2], x, -.15, z));
@@ -402,7 +402,9 @@ function fitCam(reset) {
   for (let i = 0; i < 18; i++) { const d = (lo + hi) / 2; placeCam(d, view.tyaw, view.tp); cam.updateMatrixWorld(); let ok = true, y0 = 9, y1 = -9; for (const [x, z] of [[-.6, -.6], [W - .4, -.6], [-.6, H - .4], [W - .4, H - .4]]) { tv.set(x, 0, z).project(cam); if (Math.abs(tv.x) > .97) ok = false; y0 = Math.min(y0, tv.y); y1 = Math.max(y1, tv.y); } if ((y1 - y0) / 2 > hh) ok = false; ok ? hi = d : lo = d; }
   view.fit = hi; view.x = sx; view.z = sz; cam.setViewOffset(VW, VH, 0, (top + bot) / 2 * VH / 2, VW, VH);
 }
-function resize() { VW = innerWidth; VH = innerHeight; cam.aspect = VW / VH; renderer.setPixelRatio(ratio); renderer.setSize(VW, VH); cam.updateProjectionMatrix(); if (W) fitCam(); } addEventListener('resize', resize);
+// С иконки на iPhone innerHeight бывает меньше экрана на высоту строки с часами, и внизу остаётся полоса
+function fullH() { const h = innerHeight, w = innerWidth; if (!navigator.standalone) return h; const [a, b] = [screen.width, screen.height].sort((x, y) => x - y), up = w < h, gap = (up ? b : a) - h; return w === (up ? a : b) && gap > 0 && gap <= 120 ? h + gap : h; }
+function resize() { VW = innerWidth; VH = fullH(); const tall = VH > innerHeight, E = document.documentElement; E.classList.toggle('tall', tall); E.style.setProperty('--H', VH + 'px'); if (tall) scrollTo(0, 0); cam.aspect = VW / VH; renderer.setPixelRatio(ratio); renderer.setSize(VW, VH); cam.updateProjectionMatrix(); if (W) fitCam(); } addEventListener('resize', resize); addEventListener('scroll', () => { if (scrollX || scrollY) scrollTo(0, 0); }); const recheck = () => { if (innerWidth !== VW || fullH() !== VH) resize(); }; for (const e of ['pageshow', 'orientationchange', 'visibilitychange']) addEventListener(e, () => { recheck(); setTimeout(recheck, 400); }); setTimeout(recheck, 600); setTimeout(recheck, 2000);
 const ray = new T.Raycaster(), hp3 = new T.Vector3(), bx3 = new T.Box3(), pl = new T.Plane(new T.Vector3(0, 1, 0), 0);
 const aim = (X, Y) => ray.setFromCamera({ x: X / VW * 2 - 1, y: 1 - Y / VH * 2 }, cam), flat = (X, Y, y) => { aim(X, Y); pl.constant = -y; return ray.ray.intersectPlane(pl, hp3) ? hp3 : null; };
 function pick(X, Y, ex) { // ближайшая деталь или земля под пальцем

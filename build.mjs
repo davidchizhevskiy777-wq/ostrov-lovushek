@@ -12,7 +12,7 @@ h = h.replace('<style>', () => link + '<style>'); fs.writeFileSync(o + '/index.h
 fs.writeFileSync(o + '/manifest.webmanifest', JSON.stringify({ name: 'Остров ловушек', short_name: 'Остров', lang: 'ru', start_url: './', scope: './', display: 'standalone', orientation: 'any', background_color: '#5fe3ea', theme_color: '#5fe3ea', icons: [192, 512].map(s => ({ src: `icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any' })) }));
 const { createHash } = await import('crypto'); const ver = createHash('md5').update(h).digest('hex').slice(0, 8);
 fs.writeFileSync(o + '/sw.js', `const C='ostrov-${ver}',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ostrov-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).catch(()=>e.request.mode==='navigate'?caches.match('index.html'):Response.error())))});
 `);
