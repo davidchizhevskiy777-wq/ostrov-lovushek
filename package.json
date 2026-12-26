@@ -1,0 +1,14 @@
+{
+  "name": "ostrov-lovushek",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node build.mjs && cp dist/app/index.html dist/app/sw.js dist/app/manifest.webmanifest ."
+  },
+  "dependencies": {
+    "@fontsource/rubik": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
