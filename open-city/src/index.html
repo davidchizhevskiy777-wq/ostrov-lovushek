@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Свободный Город</title>
+<meta name="claude:search" content="«Свободный Город» — 3D-песочница в открытом городе. Игрок бегает и лазает по любым зданиям, скользит по тросам и перилам, водит машины, ездит на трамвае и метро, разговаривает с прохожими и ссорится с полицией. Шесть районов, смена дня и ночи, погода, травмы и разрушаемые витрины. Заданий и меток нет: цели выбирает сам игрок.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>/*FONTS*/
+:root{--pl:#17386b;--pl2:#0f2a55;--w:#fdfcf6;--y:#ffc93c;--r:#e0483a;--g:#58c08a;--ink:#141b26;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#8fb4cf;font:500 15px/1.35 Rubik,system-ui,sans-serif;color:var(--w);touch-action:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+[hidden]{display:none!important}
+.plate{background:var(--pl);border-radius:9px;box-shadow:inset 0 0 0 3px var(--pl),inset 0 0 0 5px var(--w),0 3px 10px #0006;color:var(--w)}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + var(--st)) calc(14px + var(--sr)) calc(12px + var(--sb)) calc(14px + var(--sl))}
+#addr{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));padding:10px 18px 11px;transition:opacity .5s,transform .5s;max-width:62vw}
+#addr b{display:block;font-weight:800;font-size:19px;line-height:1.1;letter-spacing:.01em}#addr span{font-size:13px;opacity:.85}
+#top{position:absolute;right:calc(14px + var(--sr));top:calc(12px + var(--st));display:flex;gap:10px;align-items:center;text-shadow:0 1px 4px #000a}
+#clk{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}#cash{font-size:15px}
+#pb{pointer-events:auto;width:46px;height:46px;border-radius:12px;background:var(--ink);box-shadow:inset 0 0 0 2px #fff5;display:grid;place-items:center;position:relative}
+#pb i{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:var(--r);box-shadow:0 0 0 2px #fff}
+#law{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);padding:9px 16px 10px;border-radius:9px;background:#7d1d17;box-shadow:inset 0 0 0 3px #7d1d17,inset 0 0 0 5px var(--w);text-align:center;font-weight:800;font-size:15px;transition:background .3s}
+#law small{display:block;font-weight:500;font-size:13px}#law.lost{background:#5b4a16;box-shadow:inset 0 0 0 3px #5b4a16,inset 0 0 0 5px var(--w)}
+#law u{display:block;height:4px;margin-top:6px;background:#fff4;border-radius:2px;overflow:hidden;text-decoration:none}#law u i{display:block;height:100%;background:var(--w)}
+#notes{position:absolute;left:calc(14px + var(--sl));top:calc(84px + var(--st));display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+#notes p{background:#141b26d9;padding:6px 12px 7px;border-radius:7px;font-size:14px;animation:in .25s}#notes p.bad{background:#8a241bdd}#notes p.pulse{background:#17386be6}
+@keyframes in{from{opacity:0;transform:translateX(-12px)}}
+#act{position:absolute;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%);display:flex;gap:9px;align-items:center;padding:9px 18px 10px 12px;font-weight:800;font-size:16px;pointer-events:auto;white-space:nowrap}
+kbd{font:800 14px Rubik,sans-serif;background:var(--w);color:var(--pl);border-radius:5px;padding:3px 9px;min-width:28px;text-align:center}
+#verbs{position:absolute;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:auto;width:min(640px,94vw)}
+#verbs button{padding:0 16px;min-height:46px;font-weight:800;font-size:15px;display:flex;gap:9px;align-items:center}
+#verbs small{font-weight:500;opacity:.85;font-size:13px}
+#bars{position:absolute;left:50%;bottom:calc(22px + var(--sb));transform:translateX(-50%);display:flex;gap:16px;align-items:flex-end}
+.bar{width:150px}.bar span{display:block;font-size:13px;margin-bottom:3px;text-shadow:0 1px 3px #000b}.bar u{display:block;height:7px;border-radius:4px;background:#0009;overflow:hidden;box-shadow:0 0 0 1px #fff4}.bar i{display:block;height:100%;background:var(--y);border-radius:4px}.bar.gr i{background:var(--w)}.bar.low i{background:var(--r)}
+#spd{font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px #000a}#spd small{font-size:14px;font-weight:500}
+#bod{position:absolute;right:calc(14px + var(--sr));top:calc(72px + var(--st));width:62px;pointer-events:auto}
+#vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 140px 30px #a3160c;opacity:0;transition:opacity .3s}
+#say{position:fixed;inset:0;pointer-events:none;overflow:hidden}#say p{position:absolute;transform:translate(-50%,-100%);background:var(--w);color:var(--ink);padding:6px 12px 7px;border-radius:12px 12px 12px 3px;font-size:14px;max-width:230px;box-shadow:0 2px 8px #0005;width:max-content}
+#fade{position:fixed;inset:0;background:#0b1018;opacity:0;pointer-events:none;transition:opacity .45s;display:grid;place-items:center;text-align:center;padding:24px}#fade.on{opacity:1;pointer-events:auto}#fade b{display:block;font-size:26px;font-weight:800;margin-bottom:8px}#fade p{font-size:16px;max-width:420px;opacity:.9}
+.tc{position:fixed;pointer-events:none;display:none}.touch .tc{display:block}
+#stk{left:calc(26px + var(--sl));bottom:calc(26px + var(--sb));width:124px;height:124px;border-radius:50%;background:#0f2a5540;box-shadow:inset 0 0 0 3px #fff9}#stk i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:var(--w);box-shadow:0 2px 8px #0006}
+#btns{right:calc(14px + var(--sr));bottom:calc(16px + var(--sb));width:230px;height:200px}
+#btns button{position:absolute;pointer-events:auto;border-radius:50%;background:#17386bd9;box-shadow:inset 0 0 0 3px #17386b,inset 0 0 0 5px var(--w),0 2px 8px #0005;font-weight:800;font-size:14px;width:74px;height:74px}#btns button.on{background:var(--y);color:var(--ink)}
+#bU{right:0;bottom:62px;width:92px!important;height:92px!important;font-size:16px!important}#bD{right:92px;bottom:0}#bH{right:104px;bottom:88px}#bR{right:10px;bottom:-4px;width:58px!important;height:58px!important;font-size:13px!important}
+.touch #act{bottom:calc(20px + var(--sb));min-height:52px}.touch #act kbd{display:none}.touch #act{padding-left:18px}.touch #verbs{bottom:calc(84px + var(--sb))}.touch #verbs kbd{display:none}@media (min-width:640px) and (max-height:560px){.touch #verbs{left:calc(158px + var(--sl));right:calc(236px + var(--sr));bottom:calc(14px + var(--sb));width:auto;transform:none}.touch #verbs button{padding:0 13px;font-size:14px}}.touch #bars{bottom:calc(86px + var(--sb))}.touch .bar{width:110px}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(22px + var(--st)) calc(26px + var(--sr)) calc(24px + var(--sb)) calc(26px + var(--sl));background:linear-gradient(90deg,#0c1a30cc 0,#0c1a3066 42%,#0c1a3000 70%);overflow:auto}
+#start h1{font-weight:800;font-size:clamp(38px,8.2vmin,84px);line-height:.94;letter-spacing:-.02em;display:inline-block;padding:.24em .42em .3em;border-radius:14px;background:var(--pl);box-shadow:inset 0 0 0 .06em var(--pl),inset 0 0 0 .115em var(--w),0 10px 40px #0007;align-self:flex-start}
+#start>p{max-width:460px;margin:16px 0 14px;font-size:clamp(15px,2.3vmin,18px);text-shadow:0 1px 6px #000a}
+#where{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;max-width:620px}#where button{min-height:44px;padding:0 15px;border-radius:8px;background:#0c1a30b8;box-shadow:inset 0 0 0 1.5px #fff8;font-weight:500}#where button[aria-pressed=true]{background:var(--w);color:var(--pl);font-weight:800}
+.go{min-height:56px;padding:0 34px;font-weight:800;font-size:20px;border-radius:10px;background:var(--y);color:var(--ink);box-shadow:0 5px 0 #b27d00,0 10px 24px #0005}.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b27d00}
+#row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#row .sec{min-height:56px;padding:0 20px;border-radius:10px;box-shadow:inset 0 0 0 2px #fffb;font-weight:800;background:#0c1a3080}
+#keys{margin-top:14px;font-size:14px;opacity:.95;text-shadow:0 1px 5px #000b;max-width:640px}#keys kbd{font-size:13px;padding:1px 7px;margin-right:3px}
+#load{font-weight:500;min-height:56px;display:flex;align-items:center;gap:12px;font-size:16px}#load i{width:20px;height:20px;border:3px solid #fff5;border-top-color:var(--y);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#ph{position:fixed;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));top:calc(14px + var(--st));width:min(400px,calc(100vw - 28px));max-height:720px;margin:auto 0;background:var(--ink);border-radius:26px;box-shadow:0 0 0 5px #2c3646,0 16px 50px #000a;display:flex;flex-direction:column;overflow:hidden}
+#ph nav{display:flex;background:#0d131c;flex:none}#ph nav button{flex:1;min-height:52px;font-size:14px;opacity:.75}#ph nav button[aria-selected=true]{opacity:1;font-weight:800;box-shadow:inset 0 3px 0 var(--y)}
+#scr{flex:1;overflow:auto;padding:16px;touch-action:pan-y;min-height:0}#scr h2{font-size:20px;font-weight:800;margin-bottom:10px}#scr h3{font-size:15px;font-weight:800;margin:14px 0 6px}#scr p{margin:0 0 8px}
+#map{width:100%;aspect-ratio:1;border-radius:10px;display:block;touch-action:none;cursor:crosshair}
+.li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #fff2}.li span:last-child{text-align:right;opacity:.85}
+.bt{min-height:46px;padding:0 16px;border-radius:9px;background:var(--pl);box-shadow:inset 0 0 0 1.5px #fff7;font-weight:800;margin:4px 6px 4px 0}.bt:disabled{opacity:.45;cursor:default}
+.post{padding:10px 12px;border-radius:10px;background:#1f2937;margin-bottom:8px;font-size:14px}.post small{display:block;opacity:.7;font-size:13px}
+#rot{position:fixed;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);background:#141b26e6;border-radius:9px;padding:9px 14px;font-size:14px;display:none;width:max-content;max-width:80vw;text-align:center}
+@media (max-height:460px){#start h1{font-size:34px}#start>p{margin:10px 0;font-size:14px}#keys{display:none}#where{margin-bottom:10px}.go{min-height:50px}}
+@media (max-width:560px) and (orientation:portrait){#top{gap:7px}#clk{font-size:17px}#addr b{font-size:16px}#law{top:calc(74px + var(--st))}#notes{top:calc(136px + var(--st))}.touch #act{bottom:calc(232px + var(--sb))}.touch #bars{bottom:calc(290px + var(--sb))}.touch #verbs{bottom:calc(300px + var(--sb))}#btns{width:200px}#start{background:linear-gradient(0deg,#0c1a30e0 0,#0c1a3088 55%,#0c1a3000 80%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Игровой мир"></canvas><div id="vig"></div><div id="say"></div>
+<div id="hud" hidden><div id="addr" class="plate"><b></b><span></span></div><div id="law" hidden></div><div id="top"><span id="cash"></span><span id="clk"></span><button id="pb" aria-label="Телефон"><svg width="20" height="28" viewBox="0 0 20 28" fill="none" stroke="#fdfcf6" stroke-width="2"><rect x="1.5" y="1.5" width="17" height="25" rx="3.5"/><path d="M7 22.5h6"/></svg><i hidden></i></button></div><div id="bod"></div><div id="notes" aria-live="polite"></div><div id="verbs" hidden></div><button id="act" class="plate" hidden></button><div id="bars"></div></div>
+<div id="stk" class="tc" hidden><i></i></div><div id="btns" class="tc" hidden><button id="bH">Удар</button><button id="bU">Вверх</button><button id="bD">Вниз</button></div>
+<div id="ph" hidden role="dialog" aria-label="Телефон"><nav></nav><div id="scr"></div></div>
+<div id="fade"><div></div></div>
+<div id="start"><h1>Свободный<br>Город</h1><p>Ни заданий, ни меток на карте. Лезь на любую крышу, садись за любой руль, говори с кем угодно. Город всё запомнит.</p><div id="where" role="group" aria-label="Где проснуться" hidden></div><div id="row"><div id="load"><i></i><span>Готовим город</span></div></div><div id="keys"></div></div>
+<script>/*CODE*/</script></body></html>

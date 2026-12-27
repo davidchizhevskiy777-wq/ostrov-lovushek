@@ -1,0 +1,7 @@
+// Связность крыш Старых Кварталов: можно ли пройти район, не касаясь земли (прыжок с запасом или трос)
+import { City } from '../src/city.js';
+const c = new City(7), B = c.blds.filter(b => b.d === 1 && b.roof), n = B.length, adj = B.map(() => []), { hypot, max } = Math, gap = (a, b) => hypot(max(0, a.x0 - b.x1, b.x0 - a.x1), max(0, a.z0 - b.z1, b.z0 - a.z1)), near = (b, x, y, z) => x > b.x0 - 1.4 && x < b.x1 + 1.4 && z > b.z0 - 1.4 && z < b.z1 + 1.4 && y > b.h - 3.5 && y < b.h + 3;
+let J = 0, K = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j && gap(B[i], B[j]) < 6.2 + max(0, Math.min(2.5, (B[i].h - B[j].h) * .35)) && B[j].h - B[i].h < 4.2 && B[i].h - B[j].h < 9) { adj[i].push(j); J++; }
+for (const r of c.rails) if (r.k === 'cable') { const a = B.findIndex(b => near(b, r.ax, r.ay, r.az)), b = B.findIndex(q => near(q, r.bx, r.by, r.bz)); if (a >= 0 && b >= 0) { adj[a].push(b); adj[b].push(a); K++; } }
+let best = 0, span = ''; const seen = new Set(); for (let s = 0; s < n; s++) { const q = [s], v = new Set([s]); while (q.length) for (const t of adj[q.pop()]) if (!v.has(t)) { v.add(t); q.push(t); } if (v.size > best) { best = v.size; const l = [...v].map(i => B[i]); span = `x ${Math.min(...l.map(b => b.x0)) | 0}–${Math.max(...l.map(b => b.x1)) | 0}, z ${Math.min(...l.map(b => b.z0)) | 0}–${Math.max(...l.map(b => b.z1)) | 0}`; } }
+const ok = best / n > .85; console.log((ok ? 'ok   ' : 'FAIL ') + `по крышам достижимо ${best} из ${n} домов (${span}), прыжков ${J}, тросов ${K}`); process.exitCode = ok ? 0 : 1;
