@@ -1,0 +1,15 @@
+// Прогон боёв без картинки: node roboty/test.mjs [сколько] [rivals|builds]. Части независимы, их можно запускать одновременно.
+import { build } from 'esbuild'; import fs from 'fs'; import os from 'os'; import path from 'path';
+const r = await build({ stdin: { contents: "export * from './sim.js';export * from './data.js'", resolveDir: new URL('./src', import.meta.url).pathname }, bundle: true, write: false, format: 'esm', platform: 'node', mainFields: ['module', 'main'], conditions: ['import'] });
+const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'roboty-')), 'sim.mjs'); fs.writeFileSync(out, r.outputFiles[0].text);
+const { Sim, RIVALS, START, MODS, HULLS, DRIVES, SLOTS, LIMIT, weight } = await import(out);
+const N = +process.argv[2] || 20, part = process.argv[3] || 'all';
+export const fight = (a, b, o) => { const s = new Sim(a, b, o); let n = 0; while (!s.over && n++ < 60 * 130) { s.step(1 / 60); s.ev.length = 0; for (const q of s.bots) if (!isFinite(q.body.position.x)) throw Error('NaN ' + JSON.stringify([a, b])); } return s; };
+for (const v of RIVALS) { const w = weight(v.b); if (w > LIMIT) console.log('ПЕРЕВЕС', v.n, w); for (const [k] of SLOTS) if (v.b[k] && !MODS[v.b[k]].s.includes(k)) console.log('НЕ ТОТ СЛОТ', v.n, k); }
+console.log('старт весит', weight(START));
+if (part !== 'builds') for (const v of RIVALS) { let win = 0, t = 0, why = {}, torn = 0; const c = performance.now(); let st = 0; for (let i = 0; i < N; i++) { const s = fight(START, v.b, { skill0: .6, skill: v.skill, level: 1 }); win += s.over.win.i === 0; t += s.t; st += s.t * 60; torn += s.bots[0].torn + s.bots[1].torn; const k = s.over.why + s.over.win.i; why[k] = (why[k] || 0) + 1; } console.log(v.n.padEnd(14), 'вес', weight(v.b), 'побед', (win / N * 100 | 0) + '%', 'длина', (t / N).toFixed(0) + 'с', 'оторвано', (torn / N).toFixed(1), JSON.stringify(why), ((performance.now() - c) / st).toFixed(3) + 'мс/шаг'); }
+// каждая деталь в случайных сборках
+if (part === 'rivals') process.exit(0);
+const st = {}, rnd = a => a[Math.random() * a.length | 0]; const rb = () => { for (;;) { const b = { hull: rnd(Object.keys(HULLS)), drive: rnd(Object.keys(DRIVES)), plate: rnd([0, 1, 1, 2]), paint: 0 }; for (const [k] of SLOTS) b[k] = Math.random() < (k === 'front' ? .95 : k === 'top' ? .8 : .4) ? rnd(Object.keys(MODS).filter(m => MODS[m].s.includes(k))) : null; const w = weight(b); if (w <= LIMIT && w > 82) return b; } };
+const len = []; for (let i = 0; i < N * 20; i++) { const a = rb(), b = rb(), s = fight(a, b, { skill0: .8, skill: .8, fair: 1 }); len.push(s.t); [a, b].forEach((x, j) => { for (const k of ['hull', 'drive', 'front', 'top', 'sides', 'back']) if (x[k]) { const q = st[k + ':' + x[k]] ??= [0, 0]; q[0]++; q[1] += s.over.win.i === j; } }); }
+len.sort((a, b) => a - b); console.log('медиана боя', len[len.length / 2 | 0].toFixed(0) + 'с'); console.log(Object.entries(st).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]).map(([k, [n, w]]) => k + ' ' + (w / n * 100 | 0) + '%').join(', '));

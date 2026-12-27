@@ -1,0 +1,46 @@
+// Звуки и музыка синтезируются на лету.
+let A, out, noise, on = true, mus = true, timer, step = 0, nextT = 0, mood = 0; const last = {};
+export function init() {
+  if (A) { if (A.state !== 'running') A.resume().catch(() => {}); return; }
+  try {
+    A = new (window.AudioContext || window.webkitAudioContext)(); out = A.createGain(); out.gain.value = on ? .5 : 0;
+    const comp = A.createDynamicsCompressor(); out.connect(comp); comp.connect(A.destination);
+    noise = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    nextT = A.currentTime + .1; timer = setInterval(music, 90);
+  } catch (e) { A = null; }
+}
+export const setOn = v => { on = v; if (A) out.gain.value = v ? .5 : 0; };
+export const setMus = v => { mus = v; };
+export const setMood = m => { mood = m; };
+export const sleep = v => { if (A) (v ? A.suspend() : A.resume()).catch(() => {}); };
+function tone(f, f2, t, v, type = 'triangle', at = A.currentTime) {
+  const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), at + t);
+  g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(v, at + .008); g.gain.exponentialRampToValueAtTime(.0001, at + t); o.connect(g); g.connect(out); o.start(at); o.stop(at + t + .02);
+}
+function hiss(f, f2, t, v, at = A.currentTime, type = 'lowpass') {
+  const s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = noise; b.type = type; b.frequency.setValueAtTime(f, at); b.frequency.exponentialRampToValueAtTime(f2, at + t);
+  g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.0001, at + t); s.connect(b); b.connect(g); g.connect(out); s.start(at, Math.random() * .5); s.stop(at + t + .02);
+}
+const FX = {
+  put: () => { tone(220, 120, .1, .3, 'square'); hiss(2600, 500, .09, .3); tone(740, 700, .05, .08, 'square', A.currentTime + .05); }, no: () => tone(160, 110, .16, .2, 'square'), tap: () => tone(520, 640, .06, .15),
+  grind: () => { hiss(rnd(4200, 6500), 2600, .1, .2, undefined, 'bandpass'); tone(rnd(620, 900), 420, .07, .06, 'sawtooth'); }, hit: () => { tone(260, 90, .1, .3, 'square'); hiss(3200, 500, .12, .35); }, slam: () => { tone(120, 34, .3, .7); hiss(1800, 120, .25, .55); tone(610, 380, .18, .12, 'square'); },
+  swing: () => hiss(500, 2400, .16, .3, undefined, 'bandpass'), flip: () => { hiss(4000, 700, .2, .35); tone(140, 420, .16, .3, 'square'); }, stab: () => { hiss(6000, 1500, .1, .35); tone(300, 120, .08, .25, 'square'); }, fire: () => hiss(1100, 350, .22, .26),
+  launch: () => { hiss(900, 3600, .3, .3, undefined, 'bandpass'); tone(200, 90, .15, .2, 'sawtooth'); }, shoot: () => { tone(700, 180, .12, .25, 'sawtooth'); hiss(3000, 900, .1, .25); }, boom: () => { tone(110, 28, .5, .7); hiss(2200, 80, .55, .7); }, jet: () => { hiss(500, 2600, .45, .45, undefined, 'bandpass'); tone(90, 210, .4, .25, 'sawtooth'); },
+  zap: () => { tone(1500, 160, .2, .16, 'sawtooth'); hiss(8000, 2500, .2, .28, undefined, 'highpass'); tone(90, 60, .25, .3, 'square'); }, fizz: () => hiss(6000, 3000, .08, .12, undefined, 'highpass'), pull: () => tone(95, 105, .14, .16, 'sawtooth'), off: () => { hiss(2600, 200, .35, .5); tone(520, 90, .3, .3, 'square'); [900, 700, 1100].forEach((f, i) => tone(f, f * .8, .06, .1, 'square', A.currentTime + .16 + i * .11)); },
+  ram: () => { tone(150, 45, .18, .5, 'square'); hiss(1500, 200, .2, .45); }, rise: () => tone(180, 760, .28, .3, 'sine'), fall: () => tone(900, 110, .9, .25, 'sine'), walls: () => { tone(80, 40, .8, .4, 'sawtooth'); [392, 330].forEach((f, i) => tone(f, f, .3, .2, 'square', A.currentTime + i * .3)); }, count: () => tone(440, 440, .14, .25, 'square'), go: () => { tone(880, 880, .4, .25, 'square'); hiss(700, 2600, .7, .2, undefined, 'bandpass'); }, cheer: () => { hiss(900, 1700, 1.4, .22, undefined, 'bandpass'); hiss(1500, 900, 1.8, .16, undefined, 'bandpass'); },
+  win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, .26, .2, 'square', A.currentTime + i * .12)), lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, f * .97, .4, .22, 'triangle', A.currentTime + i * .2)),
+};
+const rnd = (a, b) => a + Math.random() * (b - a);
+export function sfx(n) { if (!A || !on || A.state !== 'running') return; const t = performance.now(); if (t - (last[n] || 0) < (n === 'grind' || n === 'fire' || n === 'pull' ? 95 : 55)) return; last[n] = t; FX[n](); }
+const ROOTS = [82.4, 82.4, 98, 73.4], RIFF = [0, 0, 12, 0, 7, 0, 10, 0, 0, 0, 12, 0, 15, 12, 10, 7], LEAD = [12, null, 15, null, 17, null, 15, 12, null, 10, null, 12, null, null, 7, null];
+function music() {
+  if (!on || !mus || A.state !== 'running') { nextT = A.currentTime + .1; return; }
+  if (nextT < A.currentTime - .5) nextT = A.currentTime + .05;
+  while (nextT < A.currentTime + .25) {
+    const r = ROOTS[(step >> 4) % 4], s = step % 16, d = mood ? .118 : .17, n = k => r * 2 ** (k / 12);
+    if (mood || s % 2 === 0) tone(n(RIFF[s]), n(RIFF[s]), d * .9, mood ? .09 : .06, mood ? 'sawtooth' : 'triangle', nextT);
+    if (s % 8 === 0 || mood && s === 10) tone(130, 40, .15, .32, 'sine', nextT); if (s % 8 === 4) hiss(2600, 900, .11, mood ? .12 : .05, nextT); if (mood && s % 2 === 0) hiss(8000, 6000, .03, .045, nextT, 'highpass');
+    const l = LEAD[s]; if (l !== null && (step >> 6) % 2 === 1) tone(n(l + 24), n(l + 24), d * 1.6, .035, 'square', nextT);
+    step++; nextT += d;
+  }
+}
