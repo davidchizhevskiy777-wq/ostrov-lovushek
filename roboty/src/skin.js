@@ -1,0 +1,37 @@
+// Краска робота: шесть видов покрытия, рисунки, царапины до металла и настоящие вмятины. Всё в одном шейдере по координатам корпуса.
+import * as T from 'three';
+export const DENTS = 10;
+const VP = `varying vec3 vO;varying vec3 vNo;uniform vec4 dn[${DENTS}];\n`, FP = `varying vec3 vO;varying vec3 vNo;uniform vec4 dn[${DENTS}];uniform float dmg,fin,dec;uniform sampler2D dmap;float wear=0.;
+float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n`;
+const blank = () => blank.t ||= new T.DataTexture(new Uint8Array(4), 1, 1);
+export function skin(color, fin = 0, hull = null) {
+  const m = new T.MeshPhysicalMaterial({ color, roughness: [.34, .3, .9, .07, .32, .26][fin], metalness: [.12, .62, 0, 1, .2, .25][fin], clearcoat: fin === 2 ? 0 : fin === 3 ? 0 : 1, clearcoatRoughness: .06, ...(fin === 5 ? { iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 420 } : {}) });
+  const U = m.userData.u = { dn: { value: hull ? hull.dn : [...Array(DENTS)].map(() => new T.Vector4(0, 0, 0, 0)) }, dmg: { value: 0 }, fin: { value: fin }, dec: { value: hull?.map ? 1 : 0 }, dmap: { value: hull?.map || blank() } };
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
+    s.vertexShader = VP + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      vO=position;vNo=normal;vec3 dsp=vec3(0.);for(int i=0;i<${DENTS};i++){float r=dn[i].w;if(r<.01)continue;vec3 q=position-dn[i].xyz;float k=1.-smoothstep(0.,r,length(q));dsp-=normal*k*r*.45;objectNormal-=normalize(q+vec3(1e-4))*k*(1.-k)*2.4;}objectNormal=normalize(objectNormal);`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed+=dsp;');
+    s.fragmentShader = FP + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if(fin>3.5&&fin<4.5){vec2 w=vec2(vO.x+vO.y,vO.z+vO.y*.6)*24.;vec2 c=floor(w),f=fract(w);float k=mod(c.x+c.y,2.)<.5?f.x:f.y;diffuseColor.rgb=mix(vec3(.018,.02,.026),diffuseColor.rgb*.32+vec3(.05),.25+.75*sin(k*3.14));}
+      if(fin>.5&&fin<1.5)diffuseColor.rgb+=step(.93,h3(floor(vO*70.)))*vec3(.16,.16,.18);
+      if(dec>.5){vec3 n=normalize(vNo);float mir=dec>1.5?sign(vO.x):1.;vec2 a=clamp(vec2(.5-vO.x/1.9,vO.z/2.6+.5),.004,.996),b=clamp(vec2(.5-vO.z*mir/2.6,vO.y+.5),.004,.996);vec4 A=texture2D(dmap,vec2(a.x*.5,a.y)),B=texture2D(dmap,vec2(b.x*.5+.5,b.y)),d=mix(B,A,smoothstep(.35,.6,n.y));diffuseColor.rgb=mix(diffuseColor.rgb,d.rgb/max(d.a,.01),d.a*step(-.4,n.y));}
+      if(dmg>.02){float s=max(n3(vO*vec3(5.,30.,9.))*.55+n3(vO*vec3(24.,6.,3.))*.45,n3(vO*13.)*.96),g=1.-dmg*.46;wear=smoothstep(g,g+.05,s);}
+      for(int i=0;i<${DENTS};i++){float r=dn[i].w;if(r<.01)continue;float l=length(vO-dn[i].xyz)/r+n3(vO*26.)*.5-.25;wear=max(wear,1.-smoothstep(.42,.52,l));diffuseColor.rgb*=1.-.45*(1.-smoothstep(.4,1.,l));}
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.41,.44),wear);`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.42,wear);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.95,wear);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-wear;\n#endif'); };
+  m.customProgramCacheKey = () => 'skin'; return m;
+}
+// рисунок: левая половина ложится сверху (нос вверху), правая на борта (нос слева)
+const maps = {};
+export function decal(k, num, a, b) {
+  if (!k) return null; const key = [k, k === 3 ? num : 0, a, b].join(); if (maps[key]) return maps[key]; const ks = Object.keys(maps); if (ks.length > 24) { maps[ks[0]].dispose(); delete maps[ks[0]]; }
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), ink = '#1d1f27'; g.lineJoin = 'round'; const poly = (p, col, w = 10) => { g.beginPath(); p.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); g.strokeStyle = ink; g.lineWidth = w; if (w) g.stroke(); g.fillStyle = col; g.fill(); };
+  const star = (x, y, R) => poly([...Array(10)].map((_, i) => { const t = i / 5 * Math.PI - Math.PI / 2, r = i % 2 ? R * .42 : R; return [x + Math.cos(t) * r, y + Math.sin(t) * r]; }), b);
+  if (k === 1) { g.fillStyle = ink; g.fillRect(172, 0, 62, 512); g.fillRect(278, 0, 62, 512); g.fillStyle = b; g.fillRect(178, 0, 50, 512); g.fillRect(284, 0, 50, 512); g.fillStyle = ink; g.fillRect(512, 262, 512, 40); g.fillStyle = b; g.fillRect(512, 268, 512, 28); }
+  if (k === 2) for (const [col, m] of [['#ff5a14', 1], ['#ffc22e', .68]]) { const t = [[512, .55], [440, .95], [380, .5], [300, 1], [220, .55], [140, .9], [60, .6], [0, .8]]; g.beginPath(); g.moveTo(0, 0); t.reverse().forEach(([x, h], i) => { const y = 70 + h * 270 * m; g.quadraticCurveTo(x - 38, i % 2 ? 60 : y, x, i % 2 ? y : 90 * m + 40); }); g.lineTo(512, 0); g.closePath(); g.fillStyle = col; if (m === 1) { g.strokeStyle = ink; g.lineWidth = 9; g.stroke(); } g.fill(); g.beginPath(); g.moveTo(512, 380); for (const [x, y] of [[760, 190], [650, 230], [880, 250], [680, 285], [790, 330]]) { g.quadraticCurveTo(512 + (x - 512) * .5 * m, y + 26, 512 + (x - 512) * m, y); g.lineTo(512 + (x - 512) * .42 * m, y + 34); } g.lineTo(512, 400); g.closePath(); if (m === 1) g.stroke(); g.fill(); }
+  if (k === 3) for (const [x, y, r] of [[256, 250, 104], [768, 262, 92]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink; g.lineWidth = 11; g.stroke(); g.fillStyle = ink; g.font = `400 ${r * (String(num).length > 1 ? 1.12 : 1.4)}px "Russo One",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(num, x, y + r * .08); }
+  if (k === 4) { const z = (x, y, s, w) => poly([[-.1, -1], [.5, -1], [.12, -.25], [.55, -.25], [-.35, 1], [-.05, .12], [-.5, .12]].map(([u, v]) => w ? [x + v * s, y + u * s * .62] : [x + u * s, y + v * s]), '#ffd21f'); z(256, 262, 200, 0); z(768, 262, 190, 1); }
+  if (k === 5) for (const [x0, w, y0, h, n, m] of [[150, 212, 0, 512, 4, 10], [512, 512, 214, 104, 12, 2.4]]) for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { g.fillStyle = (i + j) % 2 ? '#f7f3ea' : ink; g.fillRect(x0 + i * w / n, y0 + j * h / m, w / n + .5, h / m + .5); }
+  if (k === 6) { star(256, 256, 124); star(768, 262, 96); }
+  if (k === 7) { const T0 = [], n = 7; g.beginPath(); g.moveTo(512, 212); g.quadraticCurveTo(690, 236, 800, 176); g.quadraticCurveTo(720, 360, 512, 372); g.closePath(); g.strokeStyle = ink; g.lineWidth = 11; g.stroke(); g.fillStyle = '#c81e1e'; g.fill(); g.save(); g.clip(); for (let i = 0; i < n; i++) { poly([[512 + i * 42, 200], [554 + i * 42, 196 - i * 3], [533 + i * 42, 274]], '#fff', 4); poly([[500 + i * 40, 384], [540 + i * 40, 376 - i * 12], [520 + i * 40, 306 - i * 5]], '#fff', 4); } g.restore(); for (const s of [-1, 1]) { g.beginPath(); g.ellipse(256 + s * 92, 140, 46, 20, s * .5, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 9; g.stroke(); g.fillStyle = ink; g.beginPath(); g.arc(256 + s * 86, 142, 13, 0, 7); g.fill(); } }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.premultiplyAlpha = true; return maps[key] = t;
+}
