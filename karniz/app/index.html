@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карниз 2.0</title>
+<meta name="claude:search" content="Карниз 2.0 — 3D-игра про скоростной паркур по крышам мегаполиса от третьего лица. Игрок бежит по полосе крыш на закате: бег по стене, отскоки, перемахи, подкаты, перекаты. Четыре персонажа, мастерская с экипировкой, задания, уровни, рекорды и призрак лучшего забега. В духе Mirror's Edge, Ghostrunner и Vector; rooftop parkour runner.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141b28">
+<meta name="description" content="Скоростной 3D-паркур по крышам">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Карниз">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 3.500 21 12 5 20.500z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><path d="M14.500 3.200a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600zM5 11l5.500-2.500 4 3 4.500-.5M12 10l-2.500 5 4 2-1.500 5M9.500 15 7 18.500 3 19"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M6 8h13.500L18 20.500H4.500zM9 10.500V7a3.300 3.300 0 0 1 6.500-.500v4M5.300 16h13.500"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><path d="M3.500 6.500 5.500 8.500 9 4.500M3.500 16.500l2 2L9 14.500M12.500 6.500H21M12.500 16.500H21"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8.500V13l3.500 2M9.500 2.500h5M18.500 5.500l1.500 1.500"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M3 7h9M17 7h4M3 17h4M12 17h9"/><path d="M14.500 4.300v5.400M9.500 14.300v5.400" stroke-width="3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 4.500 7 12l7.500 7.500M7.500 12H21"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9.500 5 8 19M16 5l-1.500 14" stroke-width="2.600"/></symbol>
+  <symbol id="i-snd" viewBox="0 0 24 24"><path d="M3.500 9.500v5H7L11.500 19V5L7 9.500z"/><path class="wv" d="M15 9a4.200 4.200 0 0 1 0 6M17.700 6.300a8 8 0 0 1 0 11.400"/><path class="mu" d="m15.500 9.500 5 5M20.500 9.500l-5 5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21 8 4M8 4.500l11 1.500-3 3.500 2.500 4L7 12.500M3 21h6"/></symbol>
+  <symbol id="i-cr" viewBox="0 0 24 24"><path d="M7.500 3h13L16.500 21h-13z" fill="currentColor" stroke="none"/><path d="M8.500 14.500h8l.7-3H12l.6-2.700" stroke="#141b28" stroke-width="2.200"/></symbol>
+  <symbol id="i-run" viewBox="0 0 24 24"><path d="M3 7h6M2 12h5M3 17h4M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 4 4 8l4 4M4.500 8H14a5.500 5.500 0 0 1 0 11H8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500M5 21.500h14"/></symbol>
+  <symbol id="i-slide" viewBox="0 0 24 24"><path d="M3 5h18M5 10l5 7h10M16 13l4 4-4 4"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="m5 5 7 7-7 7M12.500 5l7 7-7 7"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m4.500 12.500 5 5L20 6"/></symbol>
+</defs></svg>
+
+<div id="app">
+<canvas id="c" tabindex="0" aria-label="Игровое поле"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="layer">
+  <div class="h-tl"><div id="note" role="status"><b></b><span></span></div></div>
+  <div class="h-tr">
+    <div class="clock"><div id="time">0:00.0</div><div class="cpl"><span id="split"></span><span class="cpn">Чекпоинт <b id="cp">0 / 9</b></span></div></div>
+    <div class="h-btns">
+      <button class="ib" id="bCpt" aria-label="Вернуться на чекпоинт"><svg class="i"><use href="#i-flag"/></svg></button>
+      <button class="ib" id="bMute" aria-label="Звук"><svg class="i"><use href="#i-snd"/></svg></button>
+      <button class="ib" id="bPause" aria-label="Пауза"><svg class="i"><use href="#i-pause"/></svg></button>
+    </div>
+  </div>
+  <div id="mark"><i></i><b id="markd"></b></div>
+  <div id="sec"><b></b></div>
+  <div id="trick"><b></b><span></span></div>
+  <div id="hint" role="status"></div>
+  <div class="h-bl"><div class="spd"><b id="spd">0</b><span>км/ч</span></div><div class="flw"><div class="flowl"><span>Поток</span><b id="combo"></b></div><div class="flow"><i id="flow"></i></div></div></div>
+</div>
+<button id="hudmin" class="ib layer" aria-label="Пауза"><svg class="i"><use href="#i-pause"/></svg></button>
+<div id="fps" hidden></div>
+
+<div id="touch" class="layer" hidden>
+  <div id="stick"><div id="nub"></div></div>
+  <div class="tbs">
+    <button class="tb" id="tj"><svg class="i"><use href="#i-jump"/></svg><span>Прыжок</span></button>
+    <button class="tb" id="ts"><svg class="i"><use href="#i-slide"/></svg><span>Подкат</span></button>
+    <button class="tb" id="td"><svg class="i"><use href="#i-dash"/></svg><span>Рывок</span></button>
+  </div>
+</div>
+<div id="fade"></div>
+
+<!-- Главное меню -->
+<section class="scr" id="scMenu" aria-label="Главное меню">
+  <div class="m-top">
+    <button class="lvl" data-go="tasks" aria-label="Уровень и задания"><span class="lv"><b data-lv></b><span data-rank></span></span><i class="xp"><i data-xp></i></i><small data-xpt></small></button>
+    <button class="cr" data-go="shop" aria-label="Кредиты, открыть магазин"><svg class="i"><use href="#i-cr"/></svg><b data-cr>0</b></button>
+    <button class="ib" id="mFull" aria-label="Во весь экран"><svg class="i"><use href="#i-full"/></svg></button>
+    <button class="ib" id="mMute" aria-label="Звук"><svg class="i"><use href="#i-snd"/></svg></button>
+  </div>
+  <div class="m-main">
+    <h1 class="logo" aria-label="Карниз"><svg viewBox="-16 -4 480 140" aria-hidden="true"><g transform="translate(20 0) skewX(-10)">
+      <g fill="#fff" fill-rule="evenodd"><path d="M0 0h20v38L46 0h24L38 46l34 54H47L20 56v44H0z"/><path transform="translate(78)" d="M22 0h26l22 100H49l-4-20H25l-4 20H0zM35 28l-6 34h12z"/><path transform="translate(156)" d="M0 0h44l18 14v36L44 64H20v36H0zM20 18v28h18l5-5V23l-5-5z"/><path transform="translate(228)" d="M0 0h20v40h24V0h20v100H44V59H20v41H0z"/><path transform="translate(302)" d="M0 0h20v58L44 0h20v100H44V42L20 100H0z"/><path transform="translate(376)" d="M0 14 16 0h30l16 14v26L52 50l10 10v26l-16 14H16L0 86V70h20v8l4 4h12l6-6V64l-6-6H22V42h14l6-6V24l-6-6H24l-4 4v8H0z"/></g>
+      <path d="M-8 112H452l5 11H-3z" fill="#ff5a1f"/><path d="M330 126h129l3 5H333z" fill="#fff" opacity=".9"/></g></svg></h1>
+    <button class="go" id="bStart" data-go="play" disabled><svg class="i"><use href="#i-play"/></svg><b>ИГРАТЬ</b></button>
+    <nav class="nav">
+      <button data-go="team"><svg class="i"><use href="#i-team"/></svg><span>Персонажи</span></button>
+      <button data-go="shop"><svg class="i"><use href="#i-shop"/></svg><span>Магазин</span></button>
+      <button data-go="tasks"><svg class="i"><use href="#i-task"/></svg><span>Задания</span><em data-ready hidden></em></button>
+      <button data-go="rec"><svg class="i"><use href="#i-rec"/></svg><span>Рекорды</span></button>
+      <button data-go="set"><svg class="i"><use href="#i-set"/></svg><span>Настройки</span></button>
+    </nav>
+    <p class="best" data-best></p>
+  </div>
+</section>
+
+<!-- Магазин и примерочная -->
+<section class="scr shop" id="scShop" aria-label="Магазин">
+  <div id="stage" tabindex="0" role="img" aria-label="Примерочная: перетаскивай, чтобы вращать модель"></div>
+  <header class="top">
+    <button class="ib" data-back aria-label="Назад"><svg class="i"><use href="#i-back"/></svg></button>
+    <div class="tabs" role="tablist"><button role="tab" id="tTeam" data-tab="team">Команда</button><button role="tab" id="tShop" data-tab="shop">Мастерская</button></div>
+    <div class="cr"><svg class="i"><use href="#i-cr"/></svg><b data-cr>0</b></div>
+  </header>
+  <div class="s-left"><div class="cats" id="cats" role="tablist"></div><div class="list" id="list"></div></div>
+  <div class="s-info" id="info"></div>
+  <div class="s-ctl"><button class="ib" id="sRun" aria-pressed="false" aria-label="Показать бег"><svg class="i"><use href="#i-run"/></svg><span>Бег</span></button><button class="ib" id="sStd" aria-label="Стандартная экипировка"><svg class="i"><use href="#i-undo"/></svg><span>Стандарт</span></button><button class="ib" id="sIn" aria-label="Приблизить"><svg class="i"><use href="#i-plus"/></svg></button><button class="ib" id="sOut" aria-label="Отдалить"><svg class="i"><use href="#i-minus"/></svg></button></div>
+</section>
+
+<!-- Задания, рекорды, настройки -->
+<section class="scr sheet" id="scTasks" aria-label="Задания"><header class="top"><button class="ib" data-back aria-label="Назад"><svg class="i"><use href="#i-back"/></svg></button><h2>Задания</h2><div class="cr"><svg class="i"><use href="#i-cr"/></svg><b data-cr>0</b></div></header><div class="body" id="tasks"></div></section>
+<section class="scr sheet" id="scRec" aria-label="Рекорды"><header class="top"><button class="ib" data-back aria-label="Назад"><svg class="i"><use href="#i-back"/></svg></button><h2>Рекорды</h2></header><div class="body" id="recs"></div></section>
+<section class="scr sheet" id="scSet" aria-label="Настройки"><header class="top"><button class="ib" data-back aria-label="Назад"><svg class="i"><use href="#i-back"/></svg></button><h2>Настройки</h2></header><div class="body" id="sets"></div></section>
+
+<!-- Пауза -->
+<section class="scr sheet pause" id="scPause" aria-label="Пауза">
+  <div class="p-main"><h2>Пауза</h2><p class="p-sub" id="pSub"></p>
+    <button class="go" id="bResume"><svg class="i"><use href="#i-play"/></svg><b>ПРОДОЛЖИТЬ</b></button>
+    <nav class="nav"><button id="bCp"><svg class="i"><use href="#i-flag"/></svg><span>На чекпоинт</span></button><button id="bNew"><svg class="i"><use href="#i-undo"/></svg><span>Забег заново</span></button><button data-go="set"><svg class="i"><use href="#i-set"/></svg><span>Настройки</span></button><button id="bMenu"><svg class="i"><use href="#i-back"/></svg><span>Главное меню</span></button></nav></div>
+  <div class="p-keys" id="pKeys"></div>
+</section>
+
+<!-- Результаты -->
+<section class="scr sheet fin" id="scFin" aria-label="Результаты забега"><div class="body" id="fin"></div>
+  <div class="f-btns"><button class="go" id="bAgain"><svg class="i"><use href="#i-play"/></svg><b>ЕЩЁ РАЗ</b></button><button class="gb" data-go="shop"><svg class="i"><use href="#i-shop"/></svg>Магазин</button><button class="gb" id="fMenu"><svg class="i"><use href="#i-back"/></svg>Главное меню</button></div></section>
+
+<div id="toast" role="status"></div>
+<div id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT"></h3><p id="dlgP"></p><div><button class="gb" id="dlgN">Отмена</button><button class="gb hot" id="dlgY"></button></div></div></div>
+<div id="ld"><div class="ldb"><div id="bar"><i></i></div><span id="loadt">Загружаю</span></div></div>
+<div id="err" hidden><p></p><button class="gb" onclick="location.reload()">Обновить страницу</button></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

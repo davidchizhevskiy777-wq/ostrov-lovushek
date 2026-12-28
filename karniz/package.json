@@ -1,0 +1,13 @@
+{
+  "name": "karniz",
+  "version": "2.0.0",
+  "private": true,
+  "description": "«Карниз» 2.0 — скоростной 3D-паркур по крышам",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "@fontsource/sofia-sans": "^5.0.0",
+    "@fontsource/sofia-sans-extra-condensed": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "three": "0.160.0"
+  }
+}
