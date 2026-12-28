@@ -35,7 +35,7 @@ function dust(x, y, z, n, s = 1, vx = 0, vz = 0) { for (let i = 0; i < n; i++) {
 function sparks(x, y, z, n, vx, vz, c) { for (let i = 0; i < n; i++) puff({ x, y: y + .05, z, vx: vx * rnd(.1, .7) + rnd(-2, 2), vy: rnd(.6, 4), vz: vz * rnd(.1, .7) + rnd(-2, 2), L: rnd(.15, .45), s: rnd(.03, .07), g: 14, k: 1, r: c ? c[0] : 5, gr: c ? c[1] : 2.3, b: c ? c[2] : .7, a: 1, fl: y + .02 }); }
 /* Всплеск: корона капель, крупные брызги по ходу движения и облако водяной пыли */
 function splash(x, y, z, n, s, vx, vz) {
-  for (let i = 0; i < n; i++) { const a = rnd(0, TAU), big = i % 5 === 0, v = (big ? rnd(.4, 1.6) : rnd(1.1, 3.2)) * s; puff({ x: x + Math.cos(a) * .14, y: y + .08, z: z + Math.sin(a) * .14, vx: Math.cos(a) * v + vx * .24, vy: (big ? rnd(2.4, 5.2) : rnd(1.2, 3.6)) * s, vz: Math.sin(a) * v + vz * .24, L: rnd(.3, .8), s: big ? rnd(.05, .10) : rnd(.018, .05), g: 15, k: 2, r: .78, gr: .76, b: .78, a: rnd(.5, .95), fl: y + .05 }); }
+  for (let i = 0; i < n; i++) { const a = rnd(0, TAU), big = i % 5 === 0, v = (big ? rnd(.4, 1.6) : rnd(1.1, 3.2)) * s; puff({ x: x + Math.cos(a) * .14, y: y + .08, z: z + Math.sin(a) * .14, vx: Math.cos(a) * v + vx * .24, vy: (big ? rnd(2.4, 5.2) : rnd(1.2, 3.6)) * s, vz: Math.sin(a) * v + vz * .24, L: rnd(.3, .8), s: big ? rnd(.026, .052) : rnd(.012, .032), g: 15, k: 2, r: .78, gr: .76, b: .78, a: rnd(.5, .95), fl: y + .05 }); }
   for (let i = 0; i < n * .22; i++) { const a = rnd(0, TAU); puff({ x: x + Math.cos(a) * .2, y: y + .12, z: z + Math.sin(a) * .2, vx: Math.cos(a) * 1.2 * s + vx * .3, vy: rnd(.6, 1.9) * s, vz: Math.sin(a) * 1.2 * s + vz * .3, L: rnd(.22, .5), s: rnd(.10, .22) * s, gw: 1.5 * s, g: 5, k: 0, r: .95, gr: .92, b: .90, a: rnd(.10, .22), drag: 2.4 }); }
 }
 

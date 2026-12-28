@@ -87,7 +87,7 @@ function tickFrame(dt) {
     if (G.dead > 0) { G.dead -= dt; $('fade').style.opacity = sat(1 - G.dead / .36); if (G.dead <= 0) { respawn(); G.fade = 1; } } else if (G.fade > 0) { G.fade -= dt * 3.4; $('fade').style.opacity = sat(G.fade); }
     if (P.alive) contacts(dt); Tasks.speed(RUN.on ? hspd() * 3.6 : 0); updateCharacter(player, P, dt, al); if (M_ === 'finish') { Cam.yaw += dt * .3; Cam.idle = 0; } Cam.update(dt, al, player); Ghost.tick(dt);
     if (M_ === 'fly') { // дуга от парапета за спину бегуна
-      G.fly += dt / 1.35; const u = sat(G.fly), e = u * u * u * (u * (u * 6 - 15) + 10), f = G.f0, s = Math.sin(u * PI); _a.copy(camera.position); _q.copy(camera.quaternion); const fv = camera.fov; camera.position.lerpVectors(f.p, _a, e); camera.position.y += s * .7; camera.quaternion.slerpQuaternions(f.q, _q, e); camera.fov = lerp(f.f, fv, e); camera.updateProjectionMatrix(); if (u >= 1) { G.mode = 'play'; clearKeys(); Hud.section(CPS[0].name); }
+      G.fly += dt / 1.35; const u = sat(G.fly), e = u * u * u * (u * (u * 6 - 15) + 10), f = G.f0, s = Math.sin(u * PI); _a.copy(camera.position); _q.copy(camera.quaternion); const fv = camera.fov; camera.position.lerpVectors(f.p, _a, e); camera.position.y += s * .7; camera.quaternion.slerpQuaternions(f.q, _q, e); camera.fov = lerp(f.f, fv, e); camera.updateProjectionMatrix(); if (u >= 1) { G.mode = 'play'; Hud.section(CPS[0].name); }
     }
     showRunner(player, !Cam.hid || M_ === 'fly'); Hud.tick(dt);
   } else if (M_ === 'menu') { G.mt += dt; updateCharacter(player, P, dt, 1); showRunner(player, true); Cam.menu(G.mt); }

@@ -13,7 +13,7 @@ canvas.addEventListener('mousedown', e => { if (G.mode !== 'play' || TOUCH) retu
 addEventListener('mouseup', () => { Inp.drag = null; }); canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && G.mode !== 'play') { if (e.code === 'Escape') UI.back(); return; }
-  if (e.repeat) { if (G.mode === 'play' || G.mode === 'fly') e.preventDefault(); return; }
+  if (e.repeat) { if (G.mode === 'play' || G.mode === 'fly') { e.preventDefault(); if (/^(Key[WASDQE]|Shift)/.test(e.code)) Inp.k[e.code] = true; } return; }
   if (G.mode !== 'play' && G.mode !== 'fly') { if (e.code === 'Escape' || e.code === 'KeyP' && G.mode === 'pause') { e.preventDefault(); UI.back(); } else if (e.code === 'Enter' && G.mode === 'menu' && UI.cur === 'menu' && document.activeElement === document.body) UI.go('play'); else if (e.code === 'KeyM') UI.mute(); return; }
   if (!e.metaKey && !e.altKey && !/^F\d/.test(e.code)) e.preventDefault();
   Inp.k[e.code] = true; Hud.keyUsed(e.code); if (G.mode === 'fly') return;
@@ -42,7 +42,7 @@ function readInput(dt) {
 function bindTouch() {
   if (!TOUCH) return; const stick = $('stick'), nub = $('nub'), hold = (el, id) => { try { el.setPointerCapture(id); } catch (e) { } };
   const moveSide = x => Prof.d.set.left ? x > VIEW.w * .52 : x < VIEW.w * .48;
-  canvas.addEventListener('pointerdown', e => { if (G.mode !== 'play') return; e.preventDefault(); if (moveSide(e.clientX) && !Inp.mv) { hold(canvas, e.pointerId); Inp.mv = { id: e.pointerId, x: e.clientX, y: e.clientY }; stick.style.left = e.clientX + 'px'; stick.style.top = e.clientY + 'px'; stick.classList.add('on'); } else if (!Inp.cam) { hold(canvas, e.pointerId); Inp.cam = { id: e.pointerId, x: e.clientX, y: e.clientY }; } });
+  canvas.addEventListener('pointerdown', e => { if (G.mode !== 'play' && G.mode !== 'fly') return; e.preventDefault(); if (moveSide(e.clientX) && !Inp.mv) { hold(canvas, e.pointerId); Inp.mv = { id: e.pointerId, x: e.clientX, y: e.clientY }; stick.style.left = e.clientX + 'px'; stick.style.top = e.clientY + 'px'; stick.classList.add('on'); } else if (!Inp.cam) { hold(canvas, e.pointerId); Inp.cam = { id: e.pointerId, x: e.clientX, y: e.clientY }; } });
   const move = e => {
     if (Inp.mv && e.pointerId === Inp.mv.id) { let x = (e.clientX - Inp.mv.x) / 50, y = (e.clientY - Inp.mv.y) / 50; const l = Math.hypot(x, y); if (l > 1.45) { Inp.mv.x = e.clientX - x / l * 72; Inp.mv.y = e.clientY - y / l * 72; } if (l > 1) { x /= l; y /= l; } if (l < .14) x = y = 0; Inp.tx = x; Inp.ty = -y; nub.style.transform = `translate(${(x * 38).toFixed(1)}px,${(y * 38).toFixed(1)}px)`; }
     else if (Inp.cam && e.pointerId === Inp.cam.id) { const k = 390 / Math.min(VIEW.w, VIEW.h); Cam.look((e.clientX - Inp.cam.x) * .0068 * k, (e.clientY - Inp.cam.y) * .005 * k); Inp.cam.x = e.clientX; Inp.cam.y = e.clientY; }
@@ -53,5 +53,5 @@ function bindTouch() {
     b.addEventListener('pointerdown', e => { e.preventDefault(); if (G.mode !== 'play' || Inp.btn.has(id)) return; hold(b, e.pointerId); b._id = e.pointerId; Inp.btn.set(id, () => { b.classList.remove('dn'); if (end) end(); }); b.classList.add('dn'); if (!Inp.cam) Inp.cam = { id: e.pointerId, x: e.clientX, y: e.clientY }; dn(); Hud.keyUsed(id); });
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, stop); b.addEventListener('contextmenu', e => e.preventDefault()); };
   btn('tj', () => { I.jP = I.jump = true; }, () => { I.jump = false; }); btn('ts', () => { I.cP = I.crouch = true; }, () => { I.crouch = false; }); btn('td', () => { I.dP = true; });
-  document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('touchmove', e => { if (G.mode === 'play' && e.cancelable) e.preventDefault(); }, { passive: false }); document.addEventListener('dblclick', e => e.preventDefault());
+  document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('touchmove', e => { if ((G.mode === 'play' || G.mode === 'fly') && e.cancelable) e.preventDefault(); }, { passive: false }); document.addEventListener('dblclick', e => e.preventDefault());
 }

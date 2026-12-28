@@ -26,6 +26,8 @@ const Cam = {
     const dT = Math.min(want, Math.max(.7, max - .05)); this.dist = dT < this.dist ? lerp(this.dist, dT, damp(40, dt)) : lerp(this.dist, dT, damp(5, dt)); const D = Math.min(this.dist, Math.max(.7, max - .02));
     const s = this.shake * .09 * S.shake, t = U.time.value; let cx = ox - fx * D, cy = oy - fy * D + .18, cz = oz - fz * D;
     if (this.under > .01) { const top = Math.min(lim, P.y + 1.0 + 1.2 * (1 - this.under)); if (cy > top) cy = lerp(cy, top, sat(this.under * 1.25)); if (lim < 1e8 && this.under > .5) cy = Math.min(cy, Math.max(lim, P.y + .5)); cy = Math.max(cy, P.y + .45); }
+    /* последняя страховка: ближняя плоскость кадра не должна задевать стену */
+    gather(cx - .3, cx + .3, cz - .3, cz + .3, this.near); for (let n = 0; n < 2; n++) for (const b of this.near) { if (b.nc) continue; const m = .27, x0 = cx - b.x0 + m, x1 = b.x1 + m - cx, y0 = cy - b.y0 + m, y1 = b.y1 + m - cy, z0 = cz - b.z0 + m, z1 = b.z1 + m - cz, e = Math.min(x0, x1, y0, y1, z0, z1); if (e <= 0) continue; if (e === x0) cx -= e; else if (e === x1) cx += e; else if (e === z0) cz -= e; else if (e === z1) cz += e; else if (e === y1) cy += e; else cy -= e; }
     this.lx = cx; this.lz = cz; camera.position.set(cx + Math.sin(t * 71) * s, cy + Math.sin(t * 93) * s, cz + Math.cos(t * 83) * s);
     const wr = P.st === 'wall' ? side() * .115 : clamp(-(R ? R.turn : 0) * .006, -.03, .03); this.roll = lerp(this.roll, REDUCED ? 0 : wr, damp(9, dt));
     camera.rotation.set(this.pitch * (1 - this.under * .6) + this.dip * .1 * Math.min(1, S.shake) - (P.vy < -14 ? sstep(14, 40, -P.vy) * .16 : 0), this.yaw, this.roll, 'YXZ');
