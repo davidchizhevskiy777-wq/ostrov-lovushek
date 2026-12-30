@@ -40,7 +40,7 @@ r+=w0.x*7.*texture(uSM,vec3(b+vec2(a0.x,a1.y)*T,c.z))+49.*texture(uSM,vec3(b+a1*
 r+=w0.x*w2.y*texture(uSM,vec3(b+vec2(a0.x,a2.y)*T,c.z))+7.*w2.y*texture(uSM,vec3(b+vec2(a1.x,a2.y)*T,c.z))+w2.x*w2.y*texture(uSM,vec3(b+a2*T,c.z));r/=144.;
 #endif
 return mix(r,1.,smoothstep(.86,1.,ed));}
-vec3 lamps(vec3 wp,vec3 n,vec3 v,float ro,float wrap,float sp){vec3 c=vec3(0.);for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-wp;float q=dot(d,d),R=uLP[i].w;if(q>R*R)continue;float w=1.-q/(R*R);float at=w*w/(1.+q*.55);vec3 l=d*inversesqrt(q+1e-4);float nl=sat((dot(n,l)+wrap)/(1.+wrap));float s=0.;if(sp>0.){vec3 h=normalize(l+v);float a=ro*ro+.002,k=sat(dot(n,h));k=k*k*(a*a-1.)+1.;s=sp*min(a*a/(k*k*4.),24.)*sat(dot(n,l)*4.);}c+=uLC[i]*at*(nl+s)*(i==0?gLS:1.);}return c;}
+vec3 lamps(vec3 wp,vec3 n,vec3 v,float ro,float wrap,float sp){vec3 c=vec3(0.);for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-wp;float q=dot(d,d),R=uLP[i].w;if(q>R*R)continue;float w=1.-q/(R*R);float at=w*w/(1.+q*.55);vec3 l=d*inversesqrt(q+1e-4);float nl=wrap<0.?0.:sat((dot(n,l)+wrap)/(1.+wrap));float s=0.;if(sp>0.){vec3 h=normalize(l+v);float a=ro*ro+.002,k=sat(dot(n,h));k=k*k*(a*a-1.)+1.;s=sp*min(a*a/(k*k*4.),24.)*sat(dot(n,l)*4.);}c+=uLC[i]*at*(nl+s)*(i==0?gLS:1.);}return c;}
 // a цвет, ro шероховатость, ao затенение, tr просвечивание на солнце, sp блеск
 vec3 shade(vec3 a,vec3 n,vec3 v,vec3 wp,float ro,float ao,vec3 tr,float sp,float shd){
 vec3 c=a*mix(uGndA,uSkyA,n.y*.5+.5)*ao;float nl=dot(n,uSun);vec3 sc=uSunC*shd;

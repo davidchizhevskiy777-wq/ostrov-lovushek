@@ -21,13 +21,17 @@ import { Pace, GpuClock, STEPS, FIXED } from './pace.js';
 import { archMaterials, GL } from './arch.js';
 import { castle, seen } from './castle.js';
 import { village } from './village.js';
+import { dwarf } from './dwarf.js';
+import { elf } from './elf.js';
+import { goblin } from './goblin.js';
+import { orc } from './orc.js';
 
 const $ = id => document.getElementById(id), TEST = !!window.__test, log = (...a) => window.__log && window.__log.push(a.join(' ')), wait = ms => new Promise(r => setTimeout(r, ms)), touch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const save = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('doroga') || '{}'); } catch (e) { } return s; })(), store = () => { try { localStorage.setItem('doroga', JSON.stringify(save)); } catch (e) { } }; save.snd ??= 1; save.mus ??= 1; save.q ??= 'auto'; save.first ??= 0; save.fps ??= 0;
 let renderer; try { renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { $('msg').textContent = 'Не получилось включить 3D-графику. Закрой лишние вкладки и открой страницу ещё раз.'; throw e; }
 renderer.autoClear = false; renderer.info.autoReset = false; $('view').appendChild(renderer.domElement); const gfx = new Gfx(renderer), scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 2, .1, 2600), L = {};
 // A: край, где сейчас герой. Старая дорога построена сразу, остальные строятся по дороге к ним
-const road = { id: 'road', ready: 1, scene, lights: PL.lights, hAt: W.hAt, dPath: W.dPath, groundAt: W.groundAt, deckY: W.deckY, near: W.near, P: W.P, exits: [], spots: [] }, LANDS = { village, castle }; let A = road;
+const road = { id: 'road', ready: 1, scene, lights: PL.lights, hAt: W.hAt, dPath: W.dPath, groundAt: W.groundAt, deckY: W.deckY, near: W.near, P: W.P, exits: [], spots: [] }, LANDS = { village, castle, dwarf, elf, goblin, orc }; let A = road;
 
 /* ---------- размер: экран всегда горизонтальный, если телефон стоит боком или прямо ---------- */
 let SW = 0, SH = 0, turned = false, width = 1920; const DPR = () => window.devicePixelRatio || 1;
@@ -63,7 +67,7 @@ const PLACES = [
   { n: 'Солнечный луг', d: 'Трава по пояс, и никто не торопит.', s: 0 }, { n: 'Ложбина', d: 'Дорога, которую продавили колёса и время.', s: W.S.lane0 + .02 }, { n: 'Старый мост', d: 'Солнце ложится прямо в реку. За ней виден замок.', s: W.S.lane1 + .015, look: 2.75 },
   { n: 'Тёмный лес', d: 'Птицы смолкли. Пахнет дождём.', s: W.S.wood + .01 }, { n: 'Сонный филин', d: 'Впереди горит свет.', s: W.S.inn - .07 }, { n: 'У камина', d: 'Дождь остался снаружи.', in: 1 }, ...Object.values(LANDS).map(l => ({ n: l.n, m: l.m, d: l.d, land: l.id }))];
 const SPOTS = [ // точки, где появляется кнопка
-  { x: -5.55, z: 8.05, r: 2.1, t: 'Сесть под дерево', sit: { x: -5.62, z: 8.12, yaw: 2.29, pose: 'ground', y: .02, out: [-4.6, 7.2] } }, { x: W.INN.x - 3.55, z: W.INN.z + 5.5, r: 1.35, t: 'Сесть на скамью', sit: { x: W.INN.x - 3.55, z: W.INN.z + 5.2, yaw: 0, pose: 'chair', y: .02, out: [W.INN.x - 3.55, W.INN.z + 6.1] } }, { x: PL.DOOR.x, z: PL.DOOR.z + .7, r: 1.7, t: 'Войти', go: () => enter() }, { x: 8.6, z: -119.4, r: 2.6, t: 'Свернуть к замку', go: () => toLand('castle') }, { x: -2.2, z: 13.6, r: 2.8, t: 'В деревню', go: () => toLand('village', [-9.6, -127, 0]) }];
+  { x: -5.55, z: 8.05, r: 2.1, t: 'Сесть под дерево', sit: { x: -5.62, z: 8.12, yaw: 2.29, pose: 'ground', y: .02, out: [-4.6, 7.2] } }, { x: W.INN.x - 3.55, z: W.INN.z + 5.5, r: 1.35, t: 'Сесть на скамью', sit: { x: W.INN.x - 3.55, z: W.INN.z + 5.2, yaw: 0, pose: 'chair', y: .02, out: [W.INN.x - 3.55, W.INN.z + 6.1] } }, { x: PL.DOOR.x, z: PL.DOOR.z + .7, r: 1.7, t: 'Войти', go: () => enter() }, { x: 8.6, z: -119.4, r: 2.6, t: 'Свернуть к замку', go: () => toLand('castle') }, { x: -2.2, z: 13.6, r: 2.8, t: 'В деревню', go: () => toLand('village', [-9.6, -127, 0]) }, ...Object.entries(PL.WAYS).map(([id, w]) => ({ x: w.sx, z: w.sz, r: 1.9, t: w.t, go: () => toLand(id) }))];
 const spotsIn = () => [{ x: 0, z: IN.RZ - .7, r: 1.35, t: 'Выйти', go: () => leave() }, ...IN.seats.map((s, i) => ({ x: s.x, z: s.z, r: i ? 1.2 : 1.5, t: i ? 'Сесть за стол' : 'Сесть у огня', sit: { ...s, pose: 'chair' } }))];
 let spot = null, who = null, IS = null; const ground = (x, z) => g.inn ? 0 : A.groundAt(x, z);
 function place(x, z, yaw, camYaw = yaw) { const h = L.hero; h.pos.set(x, ground(x, z), z); h.yaw = yaw; h.v = 0; h.sit = 0; h.cloak.reset = 1; h.cloak.floor = ground; h.cloak.indoor = g.inn; g.yaw = camYaw; g.pitch = -.05; g.D = g.dist * .8; g.sit = null; tgt.set(x, h.pos.y + 1.16, z); }
@@ -72,7 +76,7 @@ let fk = 0; async function fadeTo(v, ms) { const id = ++fk, f0 = g.fade, t0 = pe
 // перейти в другой край: погасить экран, построить место (если ещё не построено), переселить туда траву, небо и героя
 function use(B) { A = B; const S = A.scene; for (const o of L.shared) S.add(o); L.hero.to(S); if (!A.lights.includes(HL)) A.lights.push(HL); if (A === road) { U.uHM.value = L.hm; U.uMM.value = L.mm; U.uHB.value.set(W.X0, W.Z0, 1 / W.SIZE, W.SIZE); U.uGT.value.set(1, 1, 1); LV.LF.uInn.value.set(W.INN.x, W.INN.z, 7.7, 5.7); } else { A.maps(); LV.LF.uInn.value.set(...(A.dry || [0, -9999, 1, 1])); } const gr = A.grassy !== 0; L.pl.near.visible = L.pl.mid.visible = L.pl.ferns.visible = gr; lastE.set(0, 999, 0); spot = who = null; }
 const recent = []; async function toLand(id, at) {
-  if (g.busy) return; g.busy = true; g.auto = 0; ui(); const B = id === 'road' ? road : LANDS[id]; await fadeTo(0, 600); if (g.inn) setInn(false); const w = $('way');
+  if (g.busy) return; if (at === 'way') { const w = PL.WAYS[A.id]; at = [w.sx + Math.sin(w.yaw) * .9, w.sz + Math.cos(w.yaw) * .9, w.yaw]; } g.busy = true; g.auto = 0; ui(); const B = id === 'road' ? road : LANDS[id]; await fadeTo(0, 600); if (g.inn) setInn(false); const w = $('way');
   if (!B.ready) { w.textContent = B.n; w.classList.remove('off'); g.load = 1; await wait(80); const t0 = performance.now(); await B.build(() => wait(0)); log(id, Math.round(performance.now() - t0)); } if (B !== road) { const i = recent.indexOf(B); if (i >= 0) recent.splice(i, 1); recent.push(B); }
   use(B); while (recent.length > 3) recent.shift().drop(); const s = at === 'bridge' ? [8.2, -116.5, 2.6] : at && at.length ? at : B === road ? [.5, 7, 2.95] : B.start; place(s[0], s[1], s[2]); g.reg = B === road ? W.S && PLACES.findIndex((p, i) => i < 5 && progress(s[1]) >= p.s && (i === 4 || progress(s[1]) < PLACES[i + 1].s)) : -1; frame(.016); if (!TEST) { draw(); renderer.getContext().finish(); } g.load = 0; w.classList.add('off'); g.busy = false; await fadeTo(1, 1100); caption(B === road ? PLACES[Math.max(0, g.reg)] : B); }
 function setInn(v) { g.inn = v; L.hero.to(v ? IN.scene : scene); L.hero.lamp = 0; spot = null; g.reg = -1; }
