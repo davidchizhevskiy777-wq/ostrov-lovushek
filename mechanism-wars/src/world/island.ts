@@ -40,7 +40,7 @@ export function castleModel(): { group: THREE.Group; crystal: THREE.Group; flag:
 }
 export function pedestal(): THREE.Group { return new Kit().puck('#E9EEF1', .4, .07, 0, .035, 0, { r: .025 }).puck('#FFFFFF', .32, .05, 0, .085, 0, { r: .02 }).tor(PAL.yellow, .25, .022, 0, .112, 0, { rx: Math.PI / 2 }).mesh(); }
 export function archModel(): THREE.Group {
-  const g = new THREE.Group(), k = new Kit(), S = '#DFE7EC', S2 = '#C3CFD8'; k.box(S2, 1.5, .1, .5, 0, .05, 0, { r: .04 });
+  const g = new THREE.Group(); g.name = 'arch'; const k = new Kit(), S = '#DFE7EC', S2 = '#C3CFD8'; k.box(S2, 1.5, .1, .5, 0, .05, 0, { r: .04 });
   for (const x of [-.56, .56]) { k.box(S, .26, .3, .3, x, .24, 0, { r: .05 }).box(S2, .24, .28, .28, x, .52, 0, { r: .05 }).box(S, .26, .26, .3, x, .79, 0, { r: .05 }); }
   for (let i = 0; i <= 6; i++) { const a = Math.PI * i / 6; k.box(i % 2 ? S : S2, .25, .24, .3, Math.cos(a) * .55, .92 + Math.sin(a) * .42, 0, { rz: a + Math.PI / 2, r: .05 }); }
   k.box(PAL.brass, .22, .2, .32, 0, 1.36, 0, { r: .05, m: 'metal' }); g.add(k.mesh()); const gem = new THREE.OctahedronGeometry(.13); gem.scale(.85, 1.25, .7); const m = new THREE.Mesh(gem, new THREE.MeshStandardMaterial({ color: '#A579E9', emissive: '#6B3BC0', emissiveIntensity: .35, roughness: .15, flatShading: true })); at(m, 0, 1.55, 0); m.castShadow = true; g.add(m);

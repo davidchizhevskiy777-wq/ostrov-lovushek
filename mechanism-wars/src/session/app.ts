@@ -29,7 +29,7 @@ export class App {
   get match(): Match | null { return this.store.data.match; }
   applySettings() { const s = this.set; this.sound.vol = s.sound; this.sound.music = s.music; this.sound.levels(); this.gest.left = s.left; this.gest.fixed = s.stickFixed; this.gest.lookScale = s.look; this.gest.stickR = 56 * s.stick; this.fx.reduced = s.calm; this.stage.still = s.calm; this.ui.classList.toggle('calm', s.calm); if (this.stage.setting !== s.quality) this.stage.setQuality(s.quality); this.store.touch(); }
   private loop = (t: number) => {
-    this.raf = requestAnimationFrame(this.loop); if (this.lost) return; const raw = this.last ? (t - this.last) / 1000 : 1 / 60; this.last = t; const dt = raw > .25 ? 1 / 60 : Math.max(.0005, raw), c0 = performance.now(); this.frames++;
+    this.raf = requestAnimationFrame(this.loop); if (this.lost) return; const raw = this.last ? (t - this.last) / 1000 : 1 / 60; this.last = t; const dt = Math.min(.1, Math.max(.0005, raw)), c0 = performance.now(); this.frames++;
     if (this.thumbs.busy) this.thumbs.pump(this.screen?.name === 'run' ? 0 : 9); this.screen?.update(dt); this.fx.update(dt); this.overlay.update(dt); this.stage.render(dt); this.cpu += (performance.now() - c0 - this.cpu) * .05;
   };
   resize() { this.stage.resize(); this.screen?.resize?.(); }

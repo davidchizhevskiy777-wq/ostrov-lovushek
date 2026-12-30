@@ -221,7 +221,7 @@ export class Sim {
 
   // ---------- шаг ----------
   step(ux: number, uy: number) {
-    const S = this.S; if (S[RESULT]) return; let m = ux * ux + uy * uy; if (m > 1) { m = Math.sqrt(m); ux /= m; uy /= m; m = 1; }
+    const S = this.S; if (S[RESULT]) return; ux += 0; uy += 0; let m = ux * ux + uy * uy; if (m > 1) { m = Math.sqrt(m); ux /= m; uy /= m; m = 1; }
     if (!S[STARTED]) { if (m < .0025) return; S[STARTED] = 1; if (this.ev) this.emit('start', -1, S[X], S[Y], S[Z]); }
     S[TICK]++; S[UX] = ux; S[UY] = uy; if (S[INV] > 0) S[INV]--;
     this.devices(); if (this.crates.length) this.moveCrates(); if (this.np) this.projectiles();
