@@ -105,7 +105,7 @@ def slim(men): # лишние треугольники убрать там, гд
     for p, (a, c) in zip(who, json.loads(b[4:4 + n])):
         T = np.frombuffer(b, '<u4', c, 4 + n + a).reshape(-1, 3).astype(int); was += len(p['T']); now += len(T); u = np.unique(T); m = np.full(len(p['V']), -1); m[u] = np.arange(len(u)); p['T'] = m[T]
         for k in ('V', 'W', 'uv', 'N', 'ao'): p[k] = p[k][u]
-    print('упрощение', was, '->', now)
+    print(men[0].name if len(men) == 1 else 'все', 'упрощение', was, '->', now)
 def pack(men, clips, out):
     blobs, off = [], 0
     def put(a):
@@ -136,5 +136,9 @@ def clips(S):
             rot[k] = q[:1] if np.abs(q - q[0]).max() < .002 else q
         out[n] = (tm, rot, np.array(pos)); print(n, d.round(2), m, 'подвижных костей', sum(len(v) > 1 for v in rot.values()))
     return out
+def work(k): m = MADE[k](D, S); slim([m]); m.D = None; return m
 if __name__ == '__main__':
-    t = time.time(); D = Data(sys.argv[1]); S = Src(sys.argv[2]); who = sys.argv[4:] or list(MADE); men = [MADE[k](D, S) for k in who]; slim(men); pack(men, clips(S), sys.argv[3]); print(round(time.time() - t, 1), 'с')
+    t = time.time(); D = Data(sys.argv[1]); S = Src(sys.argv[2]); who = sys.argv[4:] or list(MADE)
+    import multiprocessing as mp # каждого жителя собирает отдельный процесс
+    with mp.get_context('fork').Pool(min(4, os.cpu_count() or 1)) as pool: men = pool.map(work, who, 1)
+    pack(men, clips(S), sys.argv[3]); print(round(time.time() - t, 1), 'с')

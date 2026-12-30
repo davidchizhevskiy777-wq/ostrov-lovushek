@@ -35,6 +35,6 @@ export function turn(a, name, x, y, z, k = 1) { // повернуть кость
 }
 
 export function tick(a, dt) { // шаг анимации: сначала вернуть кости туда, где их оставил аниматор, иначе наши повороты копятся
-  if (!a.bs) { a.bs = Object.values(a.bone).filter(b => b.isBone); a.cl = a.bs.map(b => [b.position.clone(), b.quaternion.clone()]); } else a.bs.forEach((b, i) => { b.position.copy(a.cl[i][0]); b.quaternion.copy(a.cl[i][1]); });
+  if (!a.cl) { a.bs ||= Object.values(a.bone).filter(b => b.isBone); a.cl = a.bs.map(b => [b.position.clone(), b.quaternion.clone()]); } else a.bs.forEach((b, i) => { b.position.copy(a.cl[i][0]); b.quaternion.copy(a.cl[i][1]); });
   a.mix.update(dt); a.bs.forEach((b, i) => { a.cl[i][0].copy(b.position); a.cl[i][1].copy(b.quaternion); });
 }
