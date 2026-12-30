@@ -1,0 +1,226 @@
+[
+ {
+  "map": "cloud",
+  "diff": "calm",
+  "without": 0.038,
+  "with": 0.038,
+  "unchanged": 3
+ },
+ {
+  "map": "cloud",
+  "diff": "normal",
+  "without": 0.033,
+  "with": 0.024,
+  "unchanged": 0
+ },
+ {
+  "map": "cloud",
+  "diff": "hard",
+  "without": 0.05,
+  "with": 0.118,
+  "unchanged": 0
+ },
+ {
+  "map": "cloud",
+  "diff": "expert",
+  "without": 0.054,
+  "with": 0.183,
+  "unchanged": 0
+ },
+ {
+  "map": "lagoon",
+  "diff": "calm",
+  "without": 0.171,
+  "with": 0.171,
+  "unchanged": 3
+ },
+ {
+  "map": "lagoon",
+  "diff": "normal",
+  "without": 0.11,
+  "with": 0.335,
+  "unchanged": 0
+ },
+ {
+  "map": "lagoon",
+  "diff": "hard",
+  "without": 0.283,
+  "with": 0.231,
+  "unchanged": 0
+ },
+ {
+  "map": "lagoon",
+  "diff": "expert",
+  "without": 0.217,
+  "with": 0.192,
+  "unchanged": 0
+ },
+ {
+  "map": "ice",
+  "diff": "calm",
+  "without": 0.015,
+  "with": 0.015,
+  "unchanged": 3
+ },
+ {
+  "map": "ice",
+  "diff": "normal",
+  "without": 0.026,
+  "with": 0.053,
+  "unchanged": 0
+ },
+ {
+  "map": "ice",
+  "diff": "hard",
+  "without": 0,
+  "with": 0.062,
+  "unchanged": 0
+ },
+ {
+  "map": "ice",
+  "diff": "expert",
+  "without": 0.002,
+  "with": 0.25,
+  "unchanged": 0
+ },
+ {
+  "map": "shores",
+  "diff": "calm",
+  "without": 0.124,
+  "with": 0.124,
+  "unchanged": 3
+ },
+ {
+  "map": "shores",
+  "diff": "normal",
+  "without": 0.075,
+  "with": 0.14,
+  "unchanged": 0
+ },
+ {
+  "map": "shores",
+  "diff": "hard",
+  "without": 0.101,
+  "with": 0.25,
+  "unchanged": 0
+ },
+ {
+  "map": "shores",
+  "diff": "expert",
+  "without": 0.004,
+  "with": 0.277,
+  "unchanged": 0
+ },
+ {
+  "map": "mills",
+  "diff": "calm",
+  "without": 0.026,
+  "with": 0.026,
+  "unchanged": 3
+ },
+ {
+  "map": "mills",
+  "diff": "normal",
+  "without": 0.027,
+  "with": 0.045,
+  "unchanged": 0
+ },
+ {
+  "map": "mills",
+  "diff": "hard",
+  "without": 0.031,
+  "with": 0.039,
+  "unchanged": 0
+ },
+ {
+  "map": "mills",
+  "diff": "expert",
+  "without": 0.037,
+  "with": 0.194,
+  "unchanged": 0
+ },
+ {
+  "map": "sun",
+  "diff": "calm",
+  "without": 0.083,
+  "with": 0.083,
+  "unchanged": 3
+ },
+ {
+  "map": "sun",
+  "diff": "normal",
+  "without": 0.018,
+  "with": 0.15,
+  "unchanged": 0
+ },
+ {
+  "map": "sun",
+  "diff": "hard",
+  "without": 0.04,
+  "with": 0.35,
+  "unchanged": 0
+ },
+ {
+  "map": "sun",
+  "diff": "expert",
+  "without": 0.107,
+  "with": 0.182,
+  "unchanged": 0
+ },
+ {
+  "map": "garden",
+  "diff": "calm",
+  "without": 0.097,
+  "with": 0.097,
+  "unchanged": 3
+ },
+ {
+  "map": "garden",
+  "diff": "normal",
+  "without": 0.046,
+  "with": 0.003,
+  "unchanged": 0
+ },
+ {
+  "map": "garden",
+  "diff": "hard",
+  "without": 0.032,
+  "with": 0.034,
+  "unchanged": 0
+ },
+ {
+  "map": "garden",
+  "diff": "expert",
+  "without": 0.008,
+  "with": 0.171,
+  "unchanged": 0
+ },
+ {
+  "map": "canyon",
+  "diff": "calm",
+  "without": 0.075,
+  "with": 0.075,
+  "unchanged": 3
+ },
+ {
+  "map": "canyon",
+  "diff": "normal",
+  "without": 0.069,
+  "with": 0.127,
+  "unchanged": 0
+ },
+ {
+  "map": "canyon",
+  "diff": "hard",
+  "without": 0.112,
+  "with": 0.06,
+  "unchanged": 0
+ },
+ {
+  "map": "canyon",
+  "diff": "expert",
+  "without": 0.045,
+  "with": 0.347,
+  "unchanged": 0
+ }
+]

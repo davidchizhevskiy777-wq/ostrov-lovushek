@@ -1,5 +1,5 @@
 node_modules/
-dist/
-dist-single/
+!dist/
+!dist-single/
 reports/batch.*.jsonl
 reports/habits.*.json
