@@ -123,7 +123,7 @@ n=normalize(cross(dFdx(vW),dFdy(vW)));
 if(!gl_FrontFacing)n=-n;
 #endif
 vec3 g0=n;float A=1.,ro=uP.x,sp=uP.y,ao=vC.a;vec3 a=uCol*vC.rgb,tr=vec3(0.);${alpha}
-A=sat((al-.5)/max(fwidth(al),1e-4)+.5);if(A<.02)discard;a*=tx.rgb;
+A=sat((al-.5)/max(fwidth(al),1e-4)+.5)*smoothstep(.55,1.5,length(uEye-vW));if(A<.02)discard;a*=tx.rgb;
 #ifdef TINT
 a*=vI.rgb;
 #endif

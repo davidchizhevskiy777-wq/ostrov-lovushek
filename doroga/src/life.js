@@ -5,7 +5,7 @@ import * as W from './world.js';
 
 const val = value => ({ value });
 export const LF = { uK: val(new T.Vector4(0, 0, 0, 0)), uCR: val(new T.Vector3(1, 0, 0)), uCU: val(new T.Vector3(0, 1, 0)), uInn: val(new T.Vector4(W.INN.x, W.INN.z, 7.7, 5.7)), uTop: val(new T.Vector4(0, 0, 0, 0)) }; // uK: пыльца, светлячки, листья, дождь
-function many(scene, geo, n, vs, fs, o = {}) {
+export function many(scene, geo, n, vs, fs, o = {}) {
   const g = new T.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const r = rng(o.seed || 3), a = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) a[i] = r(); g.setAttribute('aO', new T.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
   const m = new T.ShaderMaterial({ uniforms: { ...U, ...LF, ...(o.uni || {}) }, vertexShader: `${LIB}attribute vec4 aO;varying vec2 q;varying vec4 vC;varying vec3 vW;uniform vec4 uK,uInn,uTop;uniform vec3 uCR,uCU;void main(){q=uv;vC=vec4(1.);vec3 wp;${vs}vW=wp;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`, fragmentShader: `#define FRAG\n${LIB}varying vec2 q;varying vec4 vC;varying vec3 vW;void main(){vec4 c=vC;${fs}gl_FragColor=c;}`, transparent: !o.solid, depthWrite: !!o.solid, side: T.DoubleSide, ...(o.solid ? {} : { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: o.add ? T.OneFactor : T.OneMinusSrcAlphaFactor }) });
   const e = new T.Mesh(g, m); e.frustumCulled = false; e.renderOrder = 9; e.userData.max = n; scene.add(e); return e;

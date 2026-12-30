@@ -16,3 +16,14 @@
     npm run build
 
 Использованы three.js (MIT) и шрифт Rubik (SIL Open Font License 1.1).
+
+# Старая дорога
+
+В папке `doroga` лежит отдельная игра-прогулка: солнечный луг, ложбина, река с каменным мостом, тёмный лес под дождём и таверна «Сонный филин». Заданий нет, можно просто ходить и смотреть. Экран горизонтальный, вид со спины или из глаз.
+
+Исходники в `doroga/src`, сборка:
+
+    cd doroga
+    node build.mjs
+
+Использованы three.js (MIT), деревья ez-tree (MIT), текстуры Poly Haven (CC0), персонажи и звери Quaternius (CC0), шрифты Forum и Alegreya Sans (SIL Open Font License 1.1).
