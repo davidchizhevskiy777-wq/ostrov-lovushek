@@ -19,6 +19,7 @@ export class Stage {
     this.scene.environment = envTexture(r); this.scene.environmentIntensity = .3; this.sun = setupLights(this.scene); this.sun.castShadow = true; this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .035; this.sun.shadow.radius = 2.5; this.scene.add(this.world);
     const phone = Math.min(innerWidth, innerHeight) < 600, mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8; this.quality = mem <= 3 ? 'low' : phone ? 'mid' : 'high';
   }
+  restore() { this.scene.environment = envTexture(this.renderer); this.sun.shadow.map = null; this.shadowDirty = true; }
   setQuality(s: QualitySet) { this.setting = s; if (s !== 'auto') this.apply(s); else this.apply(this.quality); }
   private apply(q: Quality) { const ch = q !== this.quality; this.quality = q; this.resize(); if (this.sun.shadow.mapSize.x !== Q[q].shadow) { this.sun.shadow.mapSize.set(Q[q].shadow, Q[q].shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } this.shadowDirty = true; if (ch && this.map) this.setMap(this.map, true); }
   get detail() { return Q[this.quality]; }
