@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "match": {
+  "pairs": 3,
+  "energy": [
+   40,
+   46,
+   52
+  ],
+  "maxDevices": 36,
+  "maxSolids": 16,
+  "maxWeapons": 5,
+  "runSeconds": 35
+ },
+ "runner": {
+  "hp": 100,
+  "radius": 0.245,
+  "height": 0.95,
+  "speed": 2.95,
+  "accel": 22,
+  "decel": 28,
+  "gravity": 16,
+  "step": 0.2,
+  "externalCap": 6,
+  "externalDecel": 10,
+  "invulnerable": 0.8,
+  "fallDamage": 32,
+  "respawnDelay": 0.65,
+  "respawnShield": 0.65,
+  "safeDwell": 0.25,
+  "goalRadius": 0.62
+ },
+ "minWarn": 0.45,
+ "wiresPerOutput": 4,
+ "timeReserve": 4,
+ "difficulties": [
+  {
+   "id": "calm",
+   "name": "Спокойная",
+   "reactionMs": 420,
+   "forecast": 1.1,
+   "beam": 3,
+   "projects": 8,
+   "edits": 12,
+   "memory": 0,
+   "links": [
+    0,
+    1
+   ],
+   "minHp": 85,
+   "marginMs": 350
+  },
+  {
+   "id": "normal",
+   "name": "Обычная",
+   "reactionMs": 270,
+   "forecast": 2.2,
+   "beam": 5,
+   "projects": 16,
+   "edits": 24,
+   "memory": 0.14,
+   "links": [
+    1,
+    2
+   ],
+   "minHp": 70,
+   "marginMs": 280
+  },
+  {
+   "id": "hard",
+   "name": "Сложная",
+   "reactionMs": 155,
+   "forecast": 3.6,
+   "beam": 8,
+   "projects": 32,
+   "edits": 44,
+   "memory": 0.28,
+   "links": [
+    2,
+    3
+   ],
+   "minHp": 55,
+   "marginMs": 220
+  },
+  {
+   "id": "expert",
+   "name": "Очень сложная",
+   "reactionMs": 90,
+   "forecast": 5.2,
+   "beam": 12,
+   "projects": 56,
+   "edits": 72,
+   "memory": 0.42,
+   "links": [
+    2,
+    4
+   ],
+   "minHp": 40,
+   "marginMs": 170
+  }
+ ],
+ "score": {
+  "links": 0.24,
+  "choice": 0.19,
+  "fit": 0.17,
+  "energy": 0.15,
+  "spread": 0.13,
+  "novelty": 0.12
+ }
+}
