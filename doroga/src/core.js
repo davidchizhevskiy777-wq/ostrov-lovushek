@@ -13,13 +13,13 @@ const v3 = (...a) => new T.Vector3(...a), v4 = (...a) => new T.Vector4(...a), va
 export const U = {
   uT: val(0), uWind: val(v4(.8, .6, 1, 0)), uSun: val(v3(0, 1, 0)), uSunC: val(v3(1, 1, 1)), uSkyA: val(v3()), uGndA: val(v3()), uFogC: val(v3()), uFogS: val(v3()), uFog: val(v4(.004, .05, 0, 1)),
   uWet: val(0), uRain: val(0), uNight: val(0), uSM: val(null), uSMat: val(new T.Matrix4()), uSMp: val(v4(1 / 2048, .05, 1, 0)), uLP: val(Array.from({ length: NL }, () => v4(0, -999, 0, 1))), uLC: val(Array.from({ length: NL }, () => v3())),
-  uHM: val(null), uMM: val(null), uHB: val(v4()), uNz: val(null), uPl: val(v3()), uRefl: val(null), uRes: val(v4(1, 1, 1, 1)), uEye: val(v3()), uGlow: val(0), uLS: val(0),
+  uHM: val(null), uMM: val(null), uHB: val(v4()), uNz: val(null), uPl: val(v3()), uRefl: val(null), uRes: val(v4(1, 1, 1, 1)), uEye: val(v3()), uGlow: val(0), uLS: val(0), uGT: val(v3(1, 1, 1)), uM2: val(null),
 };
 
 export const LIB = /* glsl */`
 #define NL ${NL}
-uniform float uT,uWet,uRain,uNight,uGlow,uLS;float gLS=1.;uniform vec4 uWind,uFog,uSMp,uHB,uRes;uniform vec3 uSun,uSunC,uSkyA,uGndA,uFogC,uFogS,uPl,uEye;
-uniform highp sampler2DShadow uSM;uniform mat4 uSMat;uniform vec4 uLP[NL];uniform vec3 uLC[NL];uniform sampler2D uHM,uMM,uNz;
+uniform float uT,uWet,uRain,uNight,uGlow,uLS;float gLS=1.;uniform vec4 uWind,uFog,uSMp,uHB,uRes;uniform vec3 uSun,uSunC,uSkyA,uGndA,uFogC,uFogS,uPl,uEye,uGT;
+uniform highp sampler2DShadow uSM;uniform mat4 uSMat;uniform vec4 uLP[NL];uniform vec3 uLC[NL];uniform sampler2D uHM,uMM,uNz,uM2;
 float sat(float x){return clamp(x,0.,1.);}
 // яркость пишем в сжатом виде: тогда сглаживание краёв (MSAA) не ломается на границе тёмного и солнечного
 vec3 enc(vec3 c){c=max(c,vec3(0.));return sqrt(c/(1.+max(c.r,max(c.g,c.b))));}

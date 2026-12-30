@@ -4,8 +4,8 @@ import { U, clamp, lerp, sstep } from './core.js';
 import { G } from './ground.js';
 import { S, P, INN } from './world.js';
 
-const base = { az: 34, el: 33, sunC: [3.5, 2.75, 1.62], sky: [.46, .6, .66], gnd: [.2, .235, .09], fogC: [.42, .56, .44], fogS: [.85, .62, .24], fog: [.0032, .045, 3, .97], skyT: [.13, .32, .62], skyH: [.62, .76, .74], cloud: [.5, 1, .85, 1], wet: 0, rain: 0, night: 0, star: 0, vol: [.0095, .05, .35, 75], grade: [1.18, 1.14, .11, .34], lf: [.0, .02, -.015], kg: [1.04, 1.01, .93], ex: .92, wind: .8, ry: 0, lamp: 0, glow: 0 };
-const K = [
+export const base = { az: 34, el: 33, sunC: [3.5, 2.75, 1.62], sky: [.46, .6, .66], gnd: [.2, .235, .09], fogC: [.42, .56, .44], fogS: [.85, .62, .24], fog: [.0032, .045, 3, .97], skyT: [.13, .32, .62], skyH: [.62, .76, .74], cloud: [.5, 1, .85, 1], wet: 0, rain: 0, night: 0, star: 0, vol: [.0095, .05, .35, 75], grade: [1.18, 1.14, .11, .34], lf: [.0, .02, -.015], kg: [1.04, 1.01, .93], ex: .92, wind: .8, ry: 0, lamp: 0, glow: 0 };
+const ROAD = [
   { s: 0, ...base },
   { s: S.lane0 + .06, ...base, az: 40, el: 30, sky: [.68, .84, .82], gnd: [.27, .31, .13], ex: 1.05, vol: [.02, .05, .4, 75], fogC: [.42, .54, .42] },
   { s: S.lane1 + .03, ...base, az: 50, el: 21, sunC: [3.9, 2.55, 1.15], sky: [.52, .6, .62], fogC: [.6, .56, .4], fogS: [1.5, .9, .3], skyT: [.15, .3, .55], skyH: [.86, .74, .55], vol: [.016, .05, .4, 75] },
@@ -19,7 +19,7 @@ const K = [
 export const cur = { ...structuredClone(base) };
 export const progress = z => { let a = 0, b = P.length - 1; if (z >= P[0].z) return 0; if (z <= P[b].z) return 1; while (b - a > 1) { const m = a + b >> 1; if (P[m].z > z) a = m; else b = m; } return (a + (P[a].z - z) / (P[a].z - P[b].z)) / (P.length - 1); };
 const mix = (a, b, t) => Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], t)) : lerp(a, b, t);
-export function atmos(s, gfx, extra = 0) {
+export function atmos(s, gfx, K = ROAD) {
   let i = 0; while (i < K.length - 2 && s > K[i + 1].s) i++; const a = K[i], b = K[i + 1], t = sstep(0, 1, clamp((s - a.s) / (b.s - a.s))); for (const k in base) cur[k] = mix(a[k], b[k], t); apply(cur, gfx); return cur;
 }
 export function apply(c, gfx) {
