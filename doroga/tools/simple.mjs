@@ -1,0 +1,6 @@
+// упростить детали: node simple.mjs <папка meshoptimizer> <вход> <выход>. Вход: json + двоичные массивы (точки, нормали, картинка, индексы)
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
+const [, , lib, inp, out] = process.argv, { MeshoptSimplifier: M } = await import(pathToFileURL(path.join(lib, 'meshopt_simplifier.js'))); await M.ready;
+const b = fs.readFileSync(inp), n = b.readUInt32LE(0), J = JSON.parse(b.subarray(4, 4 + n)), ab = b.buffer.slice(b.byteOffset + 4 + n, b.byteOffset + b.length), R = [], res = []; let o = 0;
+for (const p of J) { const P = new Float32Array(ab, p.p, p.n * 3), A = new Float32Array(ab, p.a, p.n * 5), I = new Uint32Array(ab, p.i, p.t); const [r, e] = M.simplifyWithAttributes(I, P, 3, A, 5, [.35, .35, .35, 1.5, 1.5], null, Math.ceil(p.t * p.min / 3) * 3, p.err, ['LockBorder', 'ErrorAbsolute']); res.push([o, r.length]); R.push(Buffer.from(r.buffer, r.byteOffset, r.byteLength)); o += r.length * 4; }
+const j = Buffer.from(JSON.stringify(res)); const h = Buffer.alloc(4); h.writeUInt32LE(j.length); const pad = Buffer.alloc((4 - j.length % 4) % 4, 32); h.writeUInt32LE(j.length + pad.length); fs.writeFileSync(out, Buffer.concat([h, j, pad, ...R]));

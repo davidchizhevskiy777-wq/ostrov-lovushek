@@ -2,7 +2,7 @@
 // node build.mjs --one x    собрать одну страницу без манифеста в файл x
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { createHash } from 'crypto'; import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url)); process.chdir(here); const { build } = createRequire(import.meta.url)('esbuild');
-const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2021', legalComments: 'none', loader: { '.webp': 'dataurl', '.png': 'dataurl', '.glb': 'binary' } });
+const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2021', legalComments: 'none', loader: { '.webp': 'dataurl', '.png': 'dataurl', '.glb': 'binary', '.men': 'binary' } });
 const f = (n, file, u, w) => `@font-face{font-family:${n};font-weight:${w};unicode-range:${u};src:url(data:font/woff2;base64,${fs.readFileSync(`assets/${file}.woff2`, 'base64')})}`, CY = 'U+0400-04FF', LA = 'U+0000-03FF,U+2000-22FF';
 const fonts = f('Forum', 'forum-cyr', CY, 400) + f('Forum', 'forum-lat', LA, 400) + f('Alegreya', 'alegreya-cyr', CY, 500) + f('Alegreya', 'alegreya-lat', LA, 500);
 const page = head => fs.readFileSync('src/index.html', 'utf8').replace('/*FONTS*/', () => fonts).replace('<!--HEAD-->', () => head).replace('/*CODE*/', () => r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
