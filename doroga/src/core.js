@@ -21,15 +21,25 @@ export const LIB = /* glsl */`
 uniform float uT,uWet,uRain,uNight,uGlow,uLS;float gLS=1.;uniform vec4 uWind,uFog,uSMp,uHB,uRes;uniform vec3 uSun,uSunC,uSkyA,uGndA,uFogC,uFogS,uPl,uEye;
 uniform highp sampler2DShadow uSM;uniform mat4 uSMat;uniform vec4 uLP[NL];uniform vec3 uLC[NL];uniform sampler2D uHM,uMM,uNz;
 float sat(float x){return clamp(x,0.,1.);}
+// яркость пишем в сжатом виде: тогда сглаживание краёв (MSAA) не ломается на границе тёмного и солнечного
+vec3 enc(vec3 c){c=max(c,vec3(0.));return sqrt(c/(1.+max(c.r,max(c.g,c.b))));}
+vec3 dec(vec3 e){vec3 y=min(e*e,vec3(1.));return y/max(1.-max(y.r,max(y.g,y.b)),.045);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 huv(vec2 p){return (p-uHB.xy)*uHB.z;}
 float hAt(vec2 p){return texture2D(uHM,huv(p)).r;}
 float sh1(vec3 wp){vec4 s=uSMat*vec4(wp,1.);vec3 c=s.xyz/s.w;if(c.x<0.||c.y<0.||c.x>1.||c.y>1.||c.z>1.||s.w<0.)return 1.;return texture(uSM,vec3(c.xy,c.z-uSMp.w));}
 float shadow(vec3 wp,vec3 n,vec2 fc){vec4 s=uSMat*vec4(wp+n*uSMp.y,1.);if(s.w<0.)return 1.;vec3 c=s.xyz/s.w;vec2 e=abs(c.xy-.5)*2.;float ed=max(e.x,e.y);if(ed>1.||c.z>1.)return 1.;
-float a=ign(fc)*6.2831,r=0.;vec2 d=vec2(cos(a),sin(a))*uSMp.x*uSMp.z;c.z-=uSMp.w;
-for(int i=0;i<6;i++){float k=sqrt((float(i)+.5)/6.)*2.2;r+=texture(uSM,vec3(c.xy+d*k,c.z));d=mat2(-.7374,.6755,-.6755,-.7374)*d;}
-return mix(r/6.,1.,smoothstep(.86,1.,ed));}
+c.z-=uSMp.w;float X=1./uSMp.x,T=uSMp.x*max(1.,uSMp.z*.75);vec2 uv=c.xy*X,b=floor(uv+.5),f=uv+.5-b;b=(b-.5)*uSMp.x;float r;
+#ifdef SOFT4
+vec2 w0=3.-2.*f,w1=1.+2.*f,a0=(2.-f)/w0-1.,a1=f/w1+1.;r=w0.x*w0.y*texture(uSM,vec3(b+a0*T,c.z))+w1.x*w0.y*texture(uSM,vec3(b+vec2(a1.x,a0.y)*T,c.z))+w0.x*w1.y*texture(uSM,vec3(b+vec2(a0.x,a1.y)*T,c.z))+w1.x*w1.y*texture(uSM,vec3(b+a1*T,c.z));r/=16.;
+#else
+vec2 w0=4.-3.*f,w2=1.+3.*f,a0=(3.-2.*f)/w0-2.,a1=(3.+f)/7.,a2=f/w2+2.;
+r=w0.x*w0.y*texture(uSM,vec3(b+a0*T,c.z))+7.*w0.y*texture(uSM,vec3(b+vec2(a1.x,a0.y)*T,c.z))+w2.x*w0.y*texture(uSM,vec3(b+vec2(a2.x,a0.y)*T,c.z));
+r+=w0.x*7.*texture(uSM,vec3(b+vec2(a0.x,a1.y)*T,c.z))+49.*texture(uSM,vec3(b+a1*T,c.z))+w2.x*7.*texture(uSM,vec3(b+vec2(a2.x,a1.y)*T,c.z));
+r+=w0.x*w2.y*texture(uSM,vec3(b+vec2(a0.x,a2.y)*T,c.z))+7.*w2.y*texture(uSM,vec3(b+vec2(a1.x,a2.y)*T,c.z))+w2.x*w2.y*texture(uSM,vec3(b+a2*T,c.z));r/=144.;
+#endif
+return mix(r,1.,smoothstep(.86,1.,ed));}
 vec3 lamps(vec3 wp,vec3 n,vec3 v,float ro,float wrap,float sp){vec3 c=vec3(0.);for(int i=0;i<NL;i++){vec3 d=uLP[i].xyz-wp;float q=dot(d,d),R=uLP[i].w;if(q>R*R)continue;float w=1.-q/(R*R);float at=w*w/(1.+q*.55);vec3 l=d*inversesqrt(q+1e-4);float nl=sat((dot(n,l)+wrap)/(1.+wrap));float s=0.;if(sp>0.){vec3 h=normalize(l+v);float a=ro*ro+.002,k=sat(dot(n,h));k=k*k*(a*a-1.)+1.;s=sp*min(a*a/(k*k*4.),24.)*sat(dot(n,l)*4.);}c+=uLC[i]*at*(nl+s)*(i==0?gLS:1.);}return c;}
 // a цвет, ro шероховатость, ao затенение, tr просвечивание на солнце, sp блеск
 vec3 shade(vec3 a,vec3 n,vec3 v,vec3 wp,float ro,float ao,vec3 tr,float sp,float shd){
@@ -58,7 +68,7 @@ export const texReady = () => Promise.all([...texL.values()].map(t => t.userData
 export function mat(o = {}) {
   const d = {}, u = { ...U, uCol: val(new T.Color(o.color ?? '#ffffff')), uP: val(v4(o.rough ?? .9, o.spec ?? .03, o.nk ?? 1, o.wetK ?? 1)), uEm: val(new T.Color(o.emissive ?? '#000000')) };
   if (o.map) { d.MAP = 1; u.uMap = val(o.map); } if (o.nmap) { d.NMAP = 1; u.uNm = val(o.nmap); } if (o.uvs) { d.UVS = o.uvs.toFixed(3); } if (o.moss) { d.MOSS = o.moss.toFixed(2); u.uMoss = val(o.mossMap); } if (o.tri) d.TRI = o.tri.toFixed(3);
-  if (o.leaf) d.LEAF = o.leaf.toFixed(2); if (o.vcol) d.VCOL = 1; if (o.tint) d.TINT = 1; if (o.sway) d.SWAY = o.sway.toFixed(2); if (o.emissive) d.EMIS = 1; if (o.flat) d.FLATS = 1; if (o.defs) Object.assign(d, o.defs); if (o.uni) Object.assign(u, o.uni);
+  if (o.leaf) d.LEAF = o.leaf.toFixed(2); if (o.leaf || o.soft4) d.SOFT4 = 1; if (o.vcol) d.VCOL = 1; if (o.tint) d.TINT = 1; if (o.sway) d.SWAY = o.sway.toFixed(2); if (o.emissive) d.EMIS = 1; if (o.flat) d.FLATS = 1; if (o.defs) Object.assign(d, o.defs); if (o.uni) Object.assign(u, o.uni);
   const vs = depth => `${LIB}
 varying vec2 vUv;varying vec3 vW,vN;varying vec4 vC;varying float vF;
 #ifdef TINT
@@ -158,7 +168,7 @@ float sd=uSunC.r+uSunC.b+uLS>.002?shadow(vW,g0,gl_FragCoord.xy):0.;gLS=mix(1.,sd
 c+=uEm*vC.rgb;
 #endif
 ${o.post || ''}
-gl_FragColor=vec4(fogIt(c,vW),A);}`;
+gl_FragColor=vec4(enc(fogIt(c,vW)),A);}`;
   const m = new T.ShaderMaterial({ defines: d, uniforms: u, vertexShader: vs(), fragmentShader: fs, side: o.side ?? (o.leaf ? T.DoubleSide : T.FrontSide), vertexColors: !!o.vcol }); m.alphaToCoverage = !!o.leaf;
   // вариант только для карты теней
   const dd = { ...d }; for (const k of ['NMAP', 'MOSS', 'EMIS', 'TINT', 'TRI', 'FLATS']) delete dd[k]; if (!o.leaf) delete dd.MAP;
